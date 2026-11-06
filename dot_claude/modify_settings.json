@@ -146,7 +146,7 @@ read -r -d '' BASE << 'BASEJSON' || true
     "lua-lsp@claude-plugins-official": true,
     "mattpocock-skills@claude-plugins-official": true
   },
-  "effortLevel": "max",
+  "effortLevel": "medium",
   "vimMode": true,
   "lspDiagnostics": {
     "enabled": true,
