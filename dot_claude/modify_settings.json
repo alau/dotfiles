@@ -156,14 +156,6 @@ read -r -d '' BASE << 'BASEJSON' || true
       "lua"
     ]
   },
-  "hooks": {
-    "PreToolUse": [{
-      "matcher": "Bash",
-      "hooks": [{ "type": "command",
-        "command": "/home/alau/.claude/hooks/rtk-rewrite.sh"
-      }]
-    }]
-  },
   "env": {
     "CLAUDE_CODE_ATTRIBUTION_HEADER": "0"
   },
