@@ -147,7 +147,7 @@ read -r -d '' BASE << 'BASEJSON' || true
     "mattpocock-skills@claude-plugins-official": true
   },
   "effortLevel": "medium",
-  "vimMode": true,
+  "editorMode": "vim",
   "lspDiagnostics": {
     "enabled": true,
     "languages": [
