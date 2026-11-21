@@ -160,7 +160,6 @@ read -r -d '' BASE << 'BASEJSON' || true
     "CLAUDE_CODE_ATTRIBUTION_HEADER": "0"
   },
   "awaySummaryEnabled": false,
-  "disableAutoMode": "disable",
   "statusLine": {
     "type": "command",
     "command": "claude-powerline"
