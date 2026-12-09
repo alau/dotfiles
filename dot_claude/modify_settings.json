@@ -162,7 +162,7 @@ read -r -d '' BASE << 'BASEJSON' || true
   "awaySummaryEnabled": false,
   "statusLine": {
     "type": "command",
-    "command": "claude-powerline"
+    "command": "~/.claude/statusline-command.sh"
   },
   "disableClaudeAiConnectors": true,
   "disableWorkflows": true,
