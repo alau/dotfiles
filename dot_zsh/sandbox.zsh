@@ -36,13 +36,26 @@ _sandbox_vm_for() {
 #
 # --background (not SANDBOX_BACKGROUND=1) is deliberate: the env-var path skips
 # the credential re-sync, so a rotated OAuth token would surface as a /login
-# prompt inside the guest with no obvious cause. --background also detaches into
-# its own process group, so closing the terminal can't take the VM with it. It
-# prints the pid only in a human banner, hence polling `sandbox list`.
+# prompt inside the guest with no obvious cause. It prints the pid only in a
+# human banner, hence polling `sandbox list`.
+#
+# setsid is what keeps the MCP servers alive once this terminal closes.
+# --background only puts the VM itself in its own process group; sandbox.sh
+# launches the host-side MCP servers with a plain `&`, inside the caller's
+# session, so the terminal's SIGHUP would kill them while the VM lives on.
+# -w is a guard: inside the $(...) callers use, sandbox isn't a process-group
+# leader and setsid execs in place, but called directly with job control on it
+# would be, and setsid would fork and return 0 at once, hiding a failed boot
+# and printing the banner over the prompt. Output stays on the terminal so the banner shows and
+# OAuth consent at boot still runs (it keys off stderr being a tty); the
+# servers only write there at startup, logging to the session log after.
+# Cost: Ctrl-C during boot no longer reaches sandbox, so it can't clean up; an
+# interrupted boot leaves a VM behind to find with `sandbox list` and
+# `sandbox kill`.
 _sandbox_start() {
     local ws="$1" pid waited=0
     print -u2 "sandbox: starting VM for $ws ..."
-    sandbox --workspace "$ws" --background >&2 || return 1
+    setsid -w sandbox --workspace "$ws" --background >&2 || return 1
     while (( waited < SANDBOX_BOOT_TIMEOUT )); do
         pid="$(_sandbox_vm_for "$ws")"
         [[ -n "$pid" ]] && { print -r -- "$pid"; return 0 }
