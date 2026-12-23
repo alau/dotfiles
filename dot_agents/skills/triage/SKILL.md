@@ -25,7 +25,7 @@ Name the PR you picked, as `<owner>/<repo>#<number>`, before fetching it.
 
 ## 2. Fetch the review
 
-- `get_pull_request` returns the body, `author.login` and top-level reviews.
+- `get_pull_request` returns the body, top-level reviews and `editable`, with `editRefusal` giving the reason when it's false.
 - `list_pr_review_comments` returns `review_threads`. Each thread's `id` is what you resolve. Each comment in `comments.nodes` has a `databaseId`, which is what you reply to.
 
 ## 3. Triage
@@ -40,7 +40,7 @@ Triage the comments by `copilot` (skip its suppressed comments), `abstraction-co
    - **Resolved**: Already addressed
    - **Incorrect**: Based on an incorrect understanding
 2. **Summarize** the overall state of the PR review.
-3. **Plan** how to resolve the comments: push fixes to the PR, update the PR description, and reply to each comment. Ask the user, per thread, whether to resolve it after replying.
+3. **Plan** how to resolve the comments: push fixes to the PR, update the PR description, and reply to each comment. Ask the user, per thread, whether to resolve it after replying. When `editable` is false, include the `editRefusal` so the user can fix it before approving.
 
 Present the triage as a structured list grouped by category, with links to each thread. Then wait for the user to approve the plan.
 
@@ -55,4 +55,4 @@ A thread is resolved only after its reply is confirmed posted, so each `resolve_
 An HTTP 422 "Validation Failed" from `add_comment` means the comment sits in the user's pending (unsubmitted) review. Stop all replies and resolves, ask the user to submit their review, and resume once they confirm.
 
 **Description:** describe what the branch changes as a whole, for a reader who never saw the review. Leave out how the PR evolved.
-`update_pull_request` edits only PRs the user opened. When `author.login` isn't `alau`, write the full body to `/home/alau/repos/handoffs/<repo>/pr-<number>-body.md` instead, and give the user that path.
+Pass the full rewritten body to `update_pull_request`, even when `editable` was false in step 2, since it may have changed. When it refuses, write the body to `/home/alau/repos/handoffs/<repo>/pr-<number>-body.md` instead, and give the user that path and the reason for the refusal.
