@@ -139,7 +139,7 @@ read -r -d '' BASE << 'BASEJSON' || true
     ],
     "defaultMode": "manual"
   },
-  "model": "opus",
+  "model": "claude-opus-5-5",
   "enabledPlugins": {
     "gopls-lsp@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,
