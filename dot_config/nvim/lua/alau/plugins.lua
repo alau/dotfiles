@@ -1,125 +1,131 @@
--- packer.nvim is archived and still calls this (removed in Neovim 0.13)
-vim.tbl_islist = vim.tbl_islist or vim.islist
+local function gh(repo) return 'https://github.com/' .. repo end
 
-vim.cmd [[packadd packer.nvim]]
-
-return require('packer').startup({
-    function(use)
-        -- Tools
-        use {'wbthomason/packer.nvim', opt = true, lock = true}
-        use 'tpope/vim-fugitive'
-        use {'nvim-telescope/telescope.nvim', requires = {{'nvim-lua/plenary.nvim'}}}
-        use {'NeogitOrg/neogit', requires = {{"nvim-lua/plenary.nvim", "nvim-telescope/telescope.nvim"}}}
-        use 'lewis6991/gitsigns.nvim'
-        use 'nvim-telescope/telescope-live-grep-args.nvim'
-        use 'nvim-telescope/telescope-dap.nvim'
-        use 'jvgrootveld/telescope-zoxide'
-        use 'nvim-tree/nvim-tree.lua'
-        use 'godlygeek/tabular'
-        use 'mg979/vim-visual-multi'
-        use 'folke/flash.nvim'
-        use 'scrooloose/nerdcommenter'
-        use {'goolord/alpha-nvim', requires = {'nvim-tree/nvim-web-devicons'}}
-        use 'stevearc/aerial.nvim'
-        use 'nvim-neotest/neotest'
-        use 'nvim-neotest/neotest-python'
-        use 'fredrikaverpil/neotest-golang'
-        use 'nvim-neotest/neotest-jest'
-        use 'folke/zen-mode.nvim'
-        use 'ThePrimeagen/harpoon'
-        use 'duane9/nvim-rg'
-        use {'jackMort/ChatGPT.nvim', requires = {"MunifTanjim/nui.nvim"}}
-        use {
-            'pwntester/octo.nvim',
-            requires = {'nvim-lua/plenary.nvim', 'nvim-telescope/telescope.nvim', 'nvim-tree/nvim-web-devicons'}
-        }
-        use {'CopilotC-Nvim/CopilotChat.nvim', requires = {{'nvim-lua/plenary.nvim'}}}
-        use 'coder/claudecode.nvim'
-        use 'gbprod/substitute.nvim'
-
-        -- Utility
-        use 'tpope/vim-sensible'
-        use 'tpope/vim-surround'
-        use 'chaoren/vim-wordmotion'
-        use 'DataWraith/auto_mkdir'
-        use 'mrjones2014/smart-splits.nvim'
-        use 'ConradIrwin/vim-bracketed-paste'
-        use 'lambdalisue/suda.vim'
-        use {
-            'nvim-treesitter/nvim-treesitter',
-            run = function()
-                local ts_update = require('nvim-treesitter.install').update({with_sync = true})
-                ts_update()
-            end,
-            branch = 'main'
-        }
-        use {'nvim-treesitter/nvim-treesitter-textobjects', branch = 'main'}
-        use 'nvim-treesitter/nvim-treesitter-context'
-        use 'antoinemadec/FixCursorHold.nvim'
-        use 'xvzc/chezmoi.nvim'
-        use {"mason-org/mason.nvim", tag = 'v1.x'}
-        use {"WhoIsSethDaniel/mason-tool-installer.nvim"}
-        use {
-            "mfussenegger/nvim-lint", "rshkarin/mason-nvim-lint", "stevearc/conform.nvim", "zapling/mason-conform.nvim"
-        }
-        use {
-            "ThePrimeagen/refactoring.nvim",
-            requires = {{"nvim-lua/plenary.nvim"}, {"nvim-treesitter/nvim-treesitter"}, {"lewis6991/async.nvim"}}
-        }
-        use {'kosayoda/nvim-lightbulb'}
-        use {'folke/snacks.nvim'}
-        use {'UN-9BOT/nvim-lspimport', branch = 'nvim11'}
-        use {'knubie/vim-kitty-navigator'}
-        use {'mikesmithgh/kitty-scrollback.nvim'}
-
-        -- Completions
-        use 'hrsh7th/nvim-cmp'
-        use 'hrsh7th/cmp-nvim-lsp'
-        use 'L3MON4D3/LuaSnip'
-        use 'hrsh7th/cmp-nvim-lsp-signature-help'
-        use 'saadparwaiz1/cmp_luasnip'
-        use 'rafamadriz/friendly-snippets'
-
-        -- Debugging
-        use 'mfussenegger/nvim-dap'
-        use 'nvim-neotest/nvim-nio'
-        use 'rcarriga/nvim-dap-ui'
-        use 'jay-babu/mason-nvim-dap.nvim'
-        use 'mfussenegger/nvim-dap-python'
-        use 'leoluz/nvim-dap-go'
-        use 'theHamsta/nvim-dap-virtual-text'
-
-        -- Notebooks
-        use {'benlubas/molten-nvim', run = ':UpdateRemotePlugins'}
-        use '3rd/image.nvim'
-        use {'quarto-dev/quarto-nvim', requires = {'jmbuhr/otter.nvim'}}
-        use 'GCBallesteros/jupytext.nvim'
-
-        -- Look and feel
-        use 'oxfist/night-owl.nvim'
-        use 'nvim-tree/nvim-web-devicons'
-        use 'nvim-lualine/lualine.nvim'
-        use 'rcarriga/nvim-notify'
-
-        -- Language support
-        use 'statianzo/vim-jade'
-        use 'digitaltoad/vim-pug'
-        use 'qmx/vim-json'
-        use 'saltstack/salt-vim'
-        use 'lepture/vim-jinja'
-        use 'Keithbsmiley/tmux.vim'
-        use 'hynek/vim-python-pep8-indent'
-        use 'mustache/vim-mustache-handlebars'
-        use 'pangloss/vim-javascript'
-        use 'wavded/vim-stylus'
-        use 'udalov/kotlin-vim'
-        use 'jvirtanen/vim-hcl'
-        use 'hashivim/vim-terraform'
-        use 'NoahTheDuke/vim-just'
-        use 'euclidianAce/BetterLua.vim'
-        use 'kchmck/vim-coffee-script'
-        use 'qvalentin/helm-ls.nvim'
-        use 'fladson/vim-kitty'
-    end,
-    config = {package_root = vim.fn.stdpath('config') .. '/pack', display = {open_fn = require('packer.util').float}}
+-- Build steps after a plugin is installed or updated. Registered before vim.pack.add() so that it also runs for
+-- plugins installed from the lockfile on a fresh machine.
+local hooks = {
+    ['nvim-treesitter'] = function() vim.cmd('TSUpdate') end,
+    ['molten-nvim'] = function()
+        -- :UpdateRemotePlugins is defined by a runtime plugin that hasn't loaded yet while init.lua runs
+        if vim.v.vim_did_enter == 1 then return vim.cmd('UpdateRemotePlugins') end
+        vim.api.nvim_create_autocmd('VimEnter', {once = true, command = 'UpdateRemotePlugins'})
+    end
+}
+vim.api.nvim_create_autocmd('PackChanged', {
+    callback = function(ev)
+        local name, kind = ev.data.spec.name, ev.data.kind
+        if not hooks[name] or (kind ~= 'install' and kind ~= 'update') then return end
+        if not ev.data.active then vim.cmd.packadd(name) end
+        hooks[name]()
+    end
 })
+
+-- Dependencies are listed before the plugins that need them.
+vim.pack.add({
+    -- Shared dependencies
+    gh('nvim-lua/plenary.nvim'),
+    gh('nvim-tree/nvim-web-devicons'),
+    gh('MunifTanjim/nui.nvim'),
+    gh('nvim-neotest/nvim-nio'),
+    gh('lewis6991/async.nvim'),
+
+    -- Tools
+    gh('tpope/vim-fugitive'),
+    gh('nvim-telescope/telescope.nvim'),
+    gh('NeogitOrg/neogit'),
+    gh('lewis6991/gitsigns.nvim'),
+    gh('nvim-telescope/telescope-live-grep-args.nvim'),
+    gh('nvim-telescope/telescope-dap.nvim'),
+    gh('jvgrootveld/telescope-zoxide'),
+    gh('nvim-tree/nvim-tree.lua'),
+    gh('godlygeek/tabular'),
+    gh('mg979/vim-visual-multi'),
+    gh('folke/flash.nvim'),
+    gh('scrooloose/nerdcommenter'),
+    gh('goolord/alpha-nvim'),
+    gh('stevearc/aerial.nvim'),
+    gh('nvim-neotest/neotest'),
+    gh('nvim-neotest/neotest-python'),
+    gh('fredrikaverpil/neotest-golang'),
+    gh('nvim-neotest/neotest-jest'),
+    gh('folke/zen-mode.nvim'),
+    gh('ThePrimeagen/harpoon'),
+    gh('duane9/nvim-rg'),
+    gh('jackMort/ChatGPT.nvim'),
+    gh('pwntester/octo.nvim'),
+    gh('CopilotC-Nvim/CopilotChat.nvim'),
+    gh('coder/claudecode.nvim'),
+    gh('gbprod/substitute.nvim'),
+
+    -- Utility
+    gh('tpope/vim-sensible'),
+    gh('tpope/vim-surround'),
+    gh('chaoren/vim-wordmotion'),
+    gh('DataWraith/auto_mkdir'),
+    gh('mrjones2014/smart-splits.nvim'),
+    gh('ConradIrwin/vim-bracketed-paste'),
+    gh('lambdalisue/suda.vim'),
+    {src = gh('nvim-treesitter/nvim-treesitter'), version = 'main'},
+    {src = gh('nvim-treesitter/nvim-treesitter-textobjects'), version = 'main'},
+    gh('nvim-treesitter/nvim-treesitter-context'),
+    gh('xvzc/chezmoi.nvim'),
+    {src = gh('mason-org/mason.nvim'), version = 'v1.x'},
+    gh('WhoIsSethDaniel/mason-tool-installer.nvim'),
+    gh('mfussenegger/nvim-lint'),
+    gh('rshkarin/mason-nvim-lint'),
+    gh('stevearc/conform.nvim'),
+    gh('zapling/mason-conform.nvim'),
+    gh('ThePrimeagen/refactoring.nvim'),
+    gh('kosayoda/nvim-lightbulb'),
+    gh('folke/snacks.nvim'),
+    {src = gh('UN-9BOT/nvim-lspimport'), version = 'nvim11'},
+    gh('knubie/vim-kitty-navigator'),
+    gh('mikesmithgh/kitty-scrollback.nvim'),
+
+    -- Completions
+    gh('hrsh7th/nvim-cmp'),
+    gh('hrsh7th/cmp-nvim-lsp'),
+    gh('L3MON4D3/LuaSnip'),
+    gh('hrsh7th/cmp-nvim-lsp-signature-help'),
+    gh('saadparwaiz1/cmp_luasnip'),
+    gh('rafamadriz/friendly-snippets'),
+
+    -- Debugging
+    gh('mfussenegger/nvim-dap'),
+    gh('rcarriga/nvim-dap-ui'),
+    gh('jay-babu/mason-nvim-dap.nvim'),
+    gh('mfussenegger/nvim-dap-python'),
+    gh('leoluz/nvim-dap-go'),
+    gh('theHamsta/nvim-dap-virtual-text'),
+
+    -- Notebooks
+    gh('benlubas/molten-nvim'),
+    gh('3rd/image.nvim'),
+    gh('jmbuhr/otter.nvim'),
+    gh('quarto-dev/quarto-nvim'),
+    gh('GCBallesteros/jupytext.nvim'),
+
+    -- Look and feel
+    gh('oxfist/night-owl.nvim'),
+    gh('nvim-lualine/lualine.nvim'),
+    gh('rcarriga/nvim-notify'),
+
+    -- Language support
+    gh('statianzo/vim-jade'),
+    gh('digitaltoad/vim-pug'),
+    gh('qmx/vim-json'),
+    gh('saltstack/salt-vim'),
+    gh('lepture/vim-jinja'),
+    gh('Keithbsmiley/tmux.vim'),
+    gh('hynek/vim-python-pep8-indent'),
+    gh('mustache/vim-mustache-handlebars'),
+    gh('pangloss/vim-javascript'),
+    gh('wavded/vim-stylus'),
+    gh('udalov/kotlin-vim'),
+    gh('jvirtanen/vim-hcl'),
+    gh('hashivim/vim-terraform'),
+    gh('NoahTheDuke/vim-just'),
+    gh('euclidianAce/BetterLua.vim'),
+    gh('kchmck/vim-coffee-script'),
+    gh('qvalentin/helm-ls.nvim'),
+    gh('fladson/vim-kitty')
+}, {confirm = false})

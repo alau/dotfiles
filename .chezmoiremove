@@ -1,0 +1,3 @@
+# Left behind by packer.nvim
+.config/nvim/pack/packer
+.config/nvim/plugin/packer_compiled.lua

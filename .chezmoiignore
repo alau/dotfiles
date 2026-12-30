@@ -5,3 +5,6 @@ TODO
 # Generated files
 **/*.zwc
 
+
+# Real nvim lockfile, symlinked into place by dot_config/nvim/symlink_nvim-pack-lock.json.tmpl
+nvim-pack-lock.json
