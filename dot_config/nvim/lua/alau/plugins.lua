@@ -1,3 +1,6 @@
+-- packer.nvim is archived and still calls this (removed in Neovim 0.13)
+vim.tbl_islist = vim.tbl_islist or vim.islist
+
 vim.cmd [[packadd packer.nvim]]
 
 return require('packer').startup({
