@@ -3,7 +3,8 @@ local function gh(repo) return 'https://github.com/' .. repo end
 -- Build steps after a plugin is installed or updated. Registered before vim.pack.add() so that it also runs for
 -- plugins installed from the lockfile on a fresh machine.
 local hooks = {
-    ['nvim-treesitter'] = function() vim.cmd('TSUpdate') end,
+    -- Block until done (like the old packer hook) so a headless bootstrap doesn't quit mid-download
+    ['nvim-treesitter'] = function() require('nvim-treesitter').update():wait(300000) end,
     ['molten-nvim'] = function()
         -- :UpdateRemotePlugins is defined by a runtime plugin that hasn't loaded yet while init.lua runs
         if vim.v.vim_did_enter == 1 then return vim.cmd('UpdateRemotePlugins') end
