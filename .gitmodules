@@ -13,9 +13,6 @@
 [submodule "awesome/awesome.config-dotfile/vicious"]
 	path = dot_config/awesome/external_vicious
 	url = https://github.com/vicious-widgets/vicious
-[submodule "neovim/nvim.config-dotfile/pack/packer/opt/packer.nvim"]
-	path = dot_config/nvim/pack/packer/opt/external_packer.nvim
-	url = https://github.com/wbthomason/packer.nvim
 [submodule "dot_config/kitty/external_themes"]
 	path = dot_config/kitty/external_themes
 	url = https://github.com/dexpota/kitty-themes.git
