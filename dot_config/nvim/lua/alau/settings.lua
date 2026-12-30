@@ -25,6 +25,9 @@ vim.opt.lazyredraw = true
 vim.g.mapleader = ","
 vim.g.maplocalleader = ","
 
+-- Rounded borders on floating windows (LSP hover, diagnostics, etc.)
+vim.o.winborder = "rounded"
+
 -- Use system clipboard by default
 vim.opt.clipboard = {'unnamedplus', 'unnamed'}
 

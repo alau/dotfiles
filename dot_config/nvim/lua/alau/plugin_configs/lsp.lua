@@ -2,15 +2,13 @@ vim.opt.updatetime = 300
 -- Always show the signcolumn to avoid shifting text when it appears
 vim.opt.signcolumn = "yes"
 
-vim.lsp.handlers["textDocument/hover"] = vim.lsp.with(vim.lsp.handlers.hover, {border = "rounded"})
-
 local capabilities = vim.lsp.protocol.make_client_capabilities()
 
 vim.lsp.config("*", {capabilities = capabilities})
 
 vim.api.nvim_create_autocmd("LspAttach", {
-    callback = function(_, bufnr)
-        local bufopts = {noremap = true, silent = true, buffer = bufnr}
+    callback = function(args)
+        local bufopts = {noremap = true, silent = true, buffer = args.buf}
         local set = vim.keymap.set
         local diagnostic = vim.diagnostic
 
@@ -23,8 +21,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
         set('n', 'gs', require('telescope.builtin').lsp_dynamic_workspace_symbols, bufopts)
         set('n', 'gi', require('telescope.builtin').lsp_implementations, bufopts)
 
-        set("n", "[l", diagnostic.goto_prev)
-        set("n", "]l", diagnostic.goto_next)
+        set("n", "[l", function() diagnostic.jump({count = -1, float = true}) end)
+        set("n", "]l", function() diagnostic.jump({count = 1, float = true}) end)
         set("n", "<leader>l", diagnostic.setqflist)
     end
 })
