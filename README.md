@@ -55,10 +55,13 @@ and the unused Neovim plugins:
 
 3. Delete `~/.pyenv`. The prezto python module loads pyenv for as long as it
    exists.
-4. Remove the dropped Neovim plugins from disk:
+4. Remove the dropped Neovim plugins from disk. After `:restart`, only the
+   plugins listed in `plugins.lua` are active, and `:packdel ++all` deletes
+   the rest (not `:packdel!`, which deletes every plugin):
 
    ```vim
-   :lua vim.pack.del({'ChatGPT.nvim', 'CopilotChat.nvim', 'nerdcommenter', 'vim-sensible', 'vim-bracketed-paste', 'vim-json', 'vim-jade', 'vim-pug', 'salt-vim', 'vim-javascript', 'vim-stylus', 'kotlin-vim', 'vim-coffee-script'})
+   :restart
+   :packdel ++all
    ```
 
 ## Dropbox
