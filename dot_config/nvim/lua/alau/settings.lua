@@ -49,3 +49,6 @@ vim.filetype.add({pattern = {['.*/.github/workflows/.*'] = 'yaml.actions'}})
 
 -- Virtual env for molten-nvim
 vim.g.python3_host_prog = vim.fn.expand("~/.virtualenvs/neovim/bin/python3")
+
+-- Native completion menu: don't insert or preselect a candidate
+vim.opt.completeopt = vim.opt.completeopt + {'noinsert', 'noselect', 'popup'}

@@ -27,3 +27,7 @@ vim.keymap.set("n", "N", "Nzzzv")
 
 -- Json formatting
 vim.keymap.set("", "<Leader>J", ":% !python -m json.tool<CR>:set ft=json<CR>")
+
+-- Toggle comments with the built-in commenting
+vim.keymap.set("n", "<Leader>x", "gcc", {remap = true})
+vim.keymap.set("x", "<Leader>x", "gc", {remap = true})

@@ -12,3 +12,9 @@
 .octaverc
 .csshrc
 .config/pypoetry/config.toml
+
+# Removed Neovim plugin configs (init.lua requires everything in plugin_configs/)
+.config/nvim/lua/alau/plugin_configs/chatgpt.lua
+.config/nvim/lua/alau/plugin_configs/copilot_chat.lua
+.config/nvim/lua/alau/plugin_configs/nerd_commentator.lua
+.config/nvim/coc-settings.json
