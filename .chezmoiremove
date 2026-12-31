@@ -7,3 +7,8 @@
 
 # Removed with zsh-nvm; nvm itself is loaded by the prezto node module
 .zsh/zsh-nvm
+
+# Removed tool configs
+.octaverc
+.csshrc
+.config/pypoetry/config.toml
