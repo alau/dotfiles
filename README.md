@@ -64,6 +64,18 @@ and the unused Neovim plugins:
    :packdel ++all
    ```
 
+5. Reinstall the treesitter parsers. Their query directories are symlinks into
+   the deleted packer copy of nvim-treesitter, and `update()` only rebuilds
+   parsers whose pinned revision has changed, so the rest are left dangling
+   and highlighting silently breaks:
+
+   ```vim
+   :lua require('nvim-treesitter').install(require('nvim-treesitter').get_installed(), {force = true}):wait(300000)
+   ```
+
+   Afterwards, every link in `~/.local/share/nvim/site/queries/` should
+   point into `site/pack/core/opt/nvim-treesitter`.
+
 ## Dropbox
 
 Install from [dropbox install page](https://www.dropbox.com/install-linux).
