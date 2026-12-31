@@ -39,6 +39,28 @@ and `dot_config/awesome/external_vicious`. To limit exposure to a
 compromised upstream release, prefer commits and tags that have been out
 for a week or so, and read the log before committing.
 
+## Migrating an existing machine
+
+One-time steps for a machine set up before the removal of pyenv, zsh-nvm
+and the unused Neovim plugins:
+
+1. Run `chezmoi init` to answer the headless prompt.
+2. Pull the changes and check out the new nvm submodule:
+
+   ```zsh
+   chezmoi update
+   chezmoi git -- submodule update --init --recursive
+   chezmoi apply
+   ```
+
+3. Delete `~/.pyenv`. The prezto python module loads pyenv for as long as it
+   exists.
+4. Remove the dropped Neovim plugins from disk:
+
+   ```vim
+   :lua vim.pack.del({'ChatGPT.nvim', 'CopilotChat.nvim', 'nerdcommenter', 'vim-sensible', 'vim-bracketed-paste', 'vim-json', 'vim-jade', 'vim-pug', 'salt-vim', 'vim-javascript', 'vim-stylus', 'kotlin-vim', 'vim-coffee-script'})
+   ```
+
 ## Dropbox
 
 Install from [dropbox install page](https://www.dropbox.com/install-linux).
