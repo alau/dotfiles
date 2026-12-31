@@ -1,18 +1,12 @@
 [submodule "zsh/zprezto.dotfile"]
-	path = external_dot_zprezto
-  url = https://github.com/sorin-ionescu/prezto.git
-[submodule "zsh/zsh.dotfile/zsh-nvm"]
-	path = dot_zsh/external_zsh-nvm
-	url = git@github.com:lukechilds/zsh-nvm.git
-[submodule "python/pyenv.dotfile"]
-	path = external_dot_pyenv
-	url = git@github.com:pyenv/pyenv
+    path = external_dot_zprezto
+    url = https://github.com/sorin-ionescu/prezto.git
 [submodule "zsh/zsh.dotfile/zsh-autoswitch-virtualenv"]
-	path = dot_zsh/external_zsh-autoswitch-virtualenv
-	url = git@github.com:MichaelAquilina/zsh-autoswitch-virtualenv.git
+    path = dot_zsh/external_zsh-autoswitch-virtualenv
+    url = https://github.com/MichaelAquilina/zsh-autoswitch-virtualenv.git
 [submodule "awesome/awesome.config-dotfile/vicious"]
-	path = dot_config/awesome/external_vicious
-	url = https://github.com/vicious-widgets/vicious
-[submodule "dot_config/kitty/external_themes"]
-	path = dot_config/kitty/external_themes
-	url = https://github.com/dexpota/kitty-themes.git
+    path = dot_config/awesome/external_vicious
+    url = https://github.com/vicious-widgets/vicious.git
+[submodule "external_dot_nvm"]
+    path = external_dot_nvm
+    url = https://github.com/nvm-sh/nvm.git
