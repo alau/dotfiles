@@ -1,4 +1,6 @@
 {{- $email := promptStringOnce . "email" "Email address" -}}
+{{- $headless := promptBoolOnce . "headless" "Headless machine (no desktop, skips X11/GUI config)" -}}
 
 [data]
     email = {{ $email | quote }}
+    headless = {{ $headless }}

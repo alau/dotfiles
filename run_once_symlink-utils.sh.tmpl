@@ -1,10 +1,12 @@
+{{ if not .headless -}}
 #!/bin/bash
 #
-# Symlink various utilities from Dropbox
+# Symlink various utilities from Dropbox, if Dropbox is set up
+[[ -d $HOME/Dropbox/bin ]] || exit 0
 mkdir -p $HOME/bin
 for util in 'avro-tools' 'nvfancontrol'; do
   if ! [[ -L $HOME/bin/$util ]]; then
     ln -s -v -n $HOME/Dropbox/bin/$util $HOME/bin/$util
   fi
 done
-
+{{ end -}}

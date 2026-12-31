@@ -1,0 +1,6 @@
+{{ if not .headless -}}
+#!/bin/bash
+# Detect hardware monitoring chips for lm_sensors. Skipped if already configured.
+[[ -f /etc/sysconfig/lm_sensors ]] && exit 0
+sudo sensors-detect --auto
+{{ end -}}

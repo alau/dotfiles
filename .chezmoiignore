@@ -8,3 +8,14 @@ TODO
 
 # Real nvim lockfile, symlinked into place by dot_config/nvim/symlink_nvim-pack-lock.json.tmpl
 nvim-pack-lock.json
+
+# Desktop-only config, skipped on headless machines
+{{ if .headless }}
+.config/awesome
+.config/kitty
+.fonts
+.jupyter
+.vimium-ff
+.xkb
+.xscreensaver
+{{ end }}

@@ -1,2 +1,4 @@
 #!/bin/bash
-chsh -s /bin/zsh
+if [[ "$(getent passwd "$USER" | cut -d: -f7)" != */zsh ]]; then
+  chsh -s /bin/zsh
+fi
