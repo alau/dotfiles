@@ -111,7 +111,7 @@ output "DP-1" {
 |---|---|
 | `Mod+* [ = ( { }` | Go to task 1-6 |
 | `Mod+Shift+Left/Right` | Move the current task up/down in priority |
-| `Mod+Tab` | Overview of all tasks |
+| `Mod+O` | Overview of all tasks |
 | `Mod+Space` | Cycle column width (⅓, ½, ⅔, full) |
 | `Mod+V` | Toggle floating |
 
@@ -132,5 +132,7 @@ Things the config guesses at, and their fallbacks:
 - The docs say left and right struts let the neighbouring column peek out.
   That can clutter the right strip.
 - If niri-float-sticky lags, try `nirius toggle-follow-mode`.
+- Slack counts as a window on whatever workspace it follows you to. A task
+  whose last window you close only disappears once you switch away from it.
 - Slack also floats on the laptop and dual-display setups. A real config
   needs to handle that per output.

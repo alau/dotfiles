@@ -1,3 +1,4 @@
+{{- $slack := "(?i)^slack$" -}}
 // niri spike: one workspace per task, ordered by priority (top = most
 // important). awesome stays the default session; pick niri at the login screen.
 //
@@ -42,14 +43,15 @@ environment {
 // tasks leaves it in place. On the ultrawide it sits in the left strut strip
 // that local.kdl reserves.
 window-rule {
-    match app-id="(?i)^slack$"
+    match app-id="{{ $slack }}"
     open-floating true
     default-floating-position x=0 y=0 relative-to="top-left"
     default-column-width { fixed 1280; }
     default-window-height { proportion 1.0; }
 }
 
-spawn-at-startup "niri-float-sticky" "-app-id" "(?i)^slack$"
+// The display manager's session doesn't have ~/go/bin on PATH.
+spawn-at-startup "{{ .chezmoi.homeDir }}/go/bin/niri-float-sticky" "-app-id" "{{ $slack }}"
 
 binds {
     // Tasks. The number row is the custom Dvorak one: * [ = ( { } map to 1-6.
@@ -75,7 +77,7 @@ binds {
     Mod+Shift+Left  { move-workspace-up; }
     Mod+Shift+Right { move-workspace-down; }
 
-    Mod+Tab { toggle-overview; }
+    Mod+O { toggle-overview; }
 
     // Windows
     Mod+U     { focus-column-right; }
@@ -94,7 +96,7 @@ binds {
     Mod+Shift+L repeat=false { spawn "swaylock" "-f"; }
     Mod+Shift+H repeat=false { spawn-sh "swapon --show --noheadings | grep -v zram && systemctl hibernate || systemctl suspend"; }
     // ":" is unshifted on this layout, as in awesome's Mod+Shift+":".
-    Mod+Shift+Colon { quit; }
+    Mod+Shift+Colon { quit skip-confirmation=true; }
     Mod+Shift+Slash     { show-hotkey-overlay; }
 }
 
