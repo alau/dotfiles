@@ -4,7 +4,7 @@
 [color]
   ui = true
 [push]
-  default = tracking
+  default = current
   autoSetupRemote = true
 [core]
   editor = nvim
@@ -22,6 +22,21 @@
 [color "diff"]
   whitespace = red reverse
 [diff]
+  algorithm = histogram
   colorMovedWS = allow-indentation-change
 [pull]
   ff = only
+[fetch]
+  prune = true
+[rerere]
+  enabled = true
+[rebase]
+  autoSquash = true
+  autoStash = true
+  updateRefs = true
+[branch]
+  sort = -committerdate
+[column]
+  ui = auto
+[help]
+  autocorrect = prompt
