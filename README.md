@@ -26,7 +26,7 @@ git submodule update --init --recursive   # sync prezto's own submodules to its 
 
 # nvm: check out a release tag
 git -C external_dot_nvm fetch --tags
-git -C external_dot_nvm checkout v0.40.3
+git -C external_dot_nvm checkout v0.42.0
 
 # Review what changed upstream, then commit and apply
 git diff --submodule=log
