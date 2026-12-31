@@ -1,0 +1,32 @@
+// Thin top bar for the niri session: tasks on the left, the clock in the
+// middle, resource usage on the right.
+{
+    "layer": "top",
+    "position": "top",
+    "height": 22,
+    "modules-left": ["niri/workspaces"],
+    "modules-center": ["clock"],
+    "modules-right": ["cpu", "memory", "battery", "tray"],
+
+    "clock": {
+        "format": "{:%a %d %b %H:%M}",
+        "tooltip-format": "<tt>{calendar}</tt>"
+    },
+    "cpu": {
+        "format": "CPU {usage}%",
+        "interval": 2
+    },
+    "memory": {
+        "format": "MEM {percentage}%",
+        "interval": 5
+    },
+    // Hidden on machines without a battery.
+    "battery": {
+        "format": "BAT {capacity}%",
+        "format-charging": "BAT {capacity}%+",
+        "states": { "warning": 20, "critical": 10 }
+    },
+    "tray": {
+        "spacing": 6
+    }
+}

@@ -1,0 +1,33 @@
+* {
+    font-family: monospace;
+    font-size: 12px;
+    min-height: 0;
+}
+
+window#waybar {
+    background: #1d1f21;
+    color: #c5c8c6;
+}
+
+#workspaces button {
+    padding: 0 6px;
+    color: #969896;
+    border-radius: 0;
+}
+
+#workspaces button.focused {
+    background: #373b41;
+    color: #ffffff;
+}
+
+#cpu, #memory, #battery, #tray {
+    padding: 0 8px;
+}
+
+#battery.warning {
+    color: #f0c674;
+}
+
+#battery.critical {
+    color: #cc6666;
+}

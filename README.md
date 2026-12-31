@@ -77,24 +77,27 @@ Copy the contents of `~/.vimium-ff` to the settings page of the plugin.
 `~/.config/niri/config.kdl` is a trial Wayland session that runs alongside
 awesome. Each workspace holds one task, and workspaces are ordered by
 priority. Choose "niri" at the login screen; awesome stays the default.
+`Mod+Shift+/` lists the bindings; the arrow keys work wherever hjkl does.
 
 Install by hand while trying it out (no Ansible yet):
 
 ```zsh
-sudo dnf install niri fuzzel swaylock xwayland-satellite
-go install github.com/probeldev/niri-float-sticky@latest   # keeps Slack on every workspace
+sudo dnf install niri fuzzel swaylock waybar xwayland-satellite jq
+go install github.com/probeldev/niri-float-sticky@latest   # keeps floating windows on every task
 ```
 
 ### Ultrawide
 
 The ultrawide reserves 1280px strips on both sides, the same split as
-awesome's fake screens. Slack floats in the left strip. The output name
-differs per machine, so this goes in an unmanaged `~/.config/niri/local.kdl`.
-`niri msg outputs` prints the name to use:
+awesome's fake screens. Slack floats in the left strip and `Mod+P` pins a
+window to the right one. New columns are ⅓ of the center so three fit. The
+output name differs per machine, so this goes in an unmanaged
+`~/.config/niri/local.kdl`. `niri msg outputs` prints the name to use:
 
 ```kdl
 output "DP-1" {
     layout {
+        default-column-width { proportion 0.33333; }
         struts {
             left 1280
             right 1280
@@ -103,34 +106,29 @@ output "DP-1" {
 }
 ```
 
-### Keys
-
-`Mod+Shift+/` shows every binding. The ones that differ from awesome:
-
-| Keys | Action |
-|---|---|
-| `Mod+* [ = ( { }` | Go to task 1-6 |
-| `Mod+Shift+Left/Right` | Move the current task up/down in priority |
-| `Mod+O` | Overview of all tasks |
-| `Mod+Space` | Cycle column width (⅓, ½, ⅔, full) |
-| `Mod+V` | Toggle floating |
-
 ### What to check
 
-1. Switching task with one key leaves Slack visible, with no noticeable
-   flicker or lag.
-2. Three ⅓-width columns fit between the ultrawide's strips.
-3. Moving tasks up and down works, and closing a task's last window makes
-   the tasks below shift up.
-4. The custom Dvorak layout and the keys above work.
-5. You can work in it for a few days.
+1. The hjkl keys feel right, and `Mod+Ctrl+j/k` reorders tasks.
+2. `Mod+Ctrl+h/l` steps the width through ⅓, ½, ⅔ and full, stopping at
+   the ends.
+3. Task switching feels instant, and the remaining animations are fast
+   enough.
+4. The bar shows what you need at a glance.
+5. Slack and a window pinned with `Mod+P` stay in their strips while you
+   switch tasks, with no noticeable flicker or lag.
 
 Things the config guesses at, and their fallbacks:
 
 - Slack's floating position is relative to the working area. If struts
   shrink that area, Slack lands inside the center and needs a negative `x`.
+- `pin.sh` assumes the tile position it reads is measured from the output's
+  left edge. If pinned windows land a strip off, that's wrong.
+- `width.sh` lets niri wrap around at the ends and then steps back, so the
+  column briefly flashes to the other end. It waits up to 0.5s for the
+  window to resize; a slower app keeps the wrapped width.
+- Every floating window is sticky, so dialogs follow you while open.
 - The docs say left and right struts let the neighbouring column peek out.
-  That can clutter the right strip.
+  That can clutter the strips.
 - If niri-float-sticky lags, try `nirius toggle-follow-mode`.
 - Slack counts as a window on whatever workspace it follows you to. A task
   whose last window you close only disappears once you switch away from it.
