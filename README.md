@@ -72,3 +72,65 @@ Install from [dropbox install page](https://www.dropbox.com/install-linux).
 
 Copy the contents of `~/.vimium-ff` to the settings page of the plugin.
 
+## niri (spike)
+
+`~/.config/niri/config.kdl` is a trial Wayland session that runs alongside
+awesome. Each workspace holds one task, and workspaces are ordered by
+priority. Choose "niri" at the login screen; awesome stays the default.
+
+Install by hand while trying it out (no Ansible yet):
+
+```zsh
+sudo dnf install niri fuzzel swaylock xwayland-satellite
+go install github.com/probeldev/niri-float-sticky@latest   # keeps Slack on every workspace
+```
+
+### Ultrawide
+
+The ultrawide reserves 1280px strips on both sides, the same split as
+awesome's fake screens. Slack floats in the left strip. The output name
+differs per machine, so this goes in an unmanaged `~/.config/niri/local.kdl`.
+`niri msg outputs` prints the name to use:
+
+```kdl
+output "DP-1" {
+    layout {
+        struts {
+            left 1280
+            right 1280
+        }
+    }
+}
+```
+
+### Keys
+
+`Mod+Shift+/` shows every binding. The ones that differ from awesome:
+
+| Keys | Action |
+|---|---|
+| `Mod+* [ = ( { }` | Go to task 1-6 |
+| `Mod+Shift+Left/Right` | Move the current task up/down in priority |
+| `Mod+Tab` | Overview of all tasks |
+| `Mod+Space` | Cycle column width (⅓, ½, ⅔, full) |
+| `Mod+V` | Toggle floating |
+
+### What to check
+
+1. Switching task with one key leaves Slack visible, with no noticeable
+   flicker or lag.
+2. Three ⅓-width columns fit between the ultrawide's strips.
+3. Moving tasks up and down works, and closing a task's last window makes
+   the tasks below shift up.
+4. The custom Dvorak layout and the keys above work.
+5. You can work in it for a few days.
+
+Things the config guesses at, and their fallbacks:
+
+- Slack's floating position is relative to the working area. If struts
+  shrink that area, Slack lands inside the center and needs a negative `x`.
+- The docs say left and right struts let the neighbouring column peek out.
+  That can clutter the right strip.
+- If niri-float-sticky lags, try `nirius toggle-follow-mode`.
+- Slack also floats on the laptop and dual-display setups. A real config
+  needs to handle that per output.

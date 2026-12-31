@@ -13,6 +13,7 @@ nvim-pack-lock.json
 {{ if .headless }}
 .config/awesome
 .config/kitty
+.config/niri
 .fonts
 .jupyter
 .vimium-ff

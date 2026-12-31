@@ -1,0 +1,101 @@
+// niri spike: one workspace per task, ordered by priority (top = most
+// important). awesome stays the default session; pick niri at the login screen.
+//
+// Machine-specific output config (the ultrawide's side struts) lives in
+// local.kdl next to this file, outside chezmoi. See README.md.
+
+input {
+    keyboard {
+        xkb {
+            // Same keymap xkbcomp loads under X11. xkbcommon resolves the
+            // custom(...) includes from ~/.xkb/symbols on its own.
+            file "{{ .chezmoi.homeDir }}/.xkb/keymap/custom"
+        }
+    }
+}
+
+layout {
+    gaps 8
+    center-focused-column "never"
+
+    // A task is usually ticket | agent | metrics side by side.
+    default-column-width { proportion 0.33333; }
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        proportion 1.0
+    }
+}
+
+prefer-no-csd
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+environment {
+    ELECTRON_OZONE_PLATFORM_HINT "auto"
+}
+
+// Slack floats and niri-float-sticky keeps it on every workspace, so switching
+// tasks leaves it in place. On the ultrawide it sits in the left strut strip
+// that local.kdl reserves.
+window-rule {
+    match app-id="(?i)^slack$"
+    open-floating true
+    default-floating-position x=0 y=0 relative-to="top-left"
+    default-column-width { fixed 1280; }
+    default-window-height { proportion 1.0; }
+}
+
+spawn-at-startup "niri-float-sticky" "-app-id" "(?i)^slack$"
+
+binds {
+    // Tasks. The number row is the custom Dvorak one: * [ = ( { } map to 1-6.
+    Mod+asterisk    { focus-workspace 1; }
+    Mod+bracketleft { focus-workspace 2; }
+    Mod+equal       { focus-workspace 3; }
+    Mod+parenleft   { focus-workspace 4; }
+    Mod+braceleft   { focus-workspace 5; }
+    Mod+braceright  { focus-workspace 6; }
+
+    Mod+Shift+asterisk    { move-window-to-workspace 1; }
+    Mod+Shift+bracketleft { move-window-to-workspace 2; }
+    Mod+Shift+equal       { move-window-to-workspace 3; }
+    Mod+Shift+parenleft   { move-window-to-workspace 4; }
+    Mod+Shift+braceleft   { move-window-to-workspace 5; }
+    Mod+Shift+braceright  { move-window-to-workspace 6; }
+
+    Mod+Left   { focus-workspace-up; }
+    Mod+Right  { focus-workspace-down; }
+    Mod+Escape { focus-workspace-previous; }
+
+    // Reprioritise: move the whole task up or down the list.
+    Mod+Shift+Left  { move-workspace-up; }
+    Mod+Shift+Right { move-workspace-down; }
+
+    Mod+Tab { toggle-overview; }
+
+    // Windows
+    Mod+U     { focus-column-right; }
+    Mod+E     { focus-column-left; }
+    Mod+H     { move-column-right; }
+    Mod+T     { move-column-left; }
+    Mod+C     repeat=false { close-window; }
+    Mod+F     { fullscreen-window; }
+    Mod+Space { switch-preset-column-width; }
+    Mod+Shift+Space { switch-preset-column-width-back; }
+    Mod+V     { toggle-window-floating; }
+
+    // System
+    Mod+A       repeat=false { spawn "kitty"; }
+    Mod+R       repeat=false { spawn "fuzzel"; }
+    Mod+Shift+L repeat=false { spawn "swaylock" "-f"; }
+    Mod+Shift+H repeat=false { spawn-sh "swapon --show --noheadings | grep -v zram && systemctl hibernate || systemctl suspend"; }
+    // ":" is unshifted on this layout, as in awesome's Mod+Shift+":".
+    Mod+Shift+Colon { quit; }
+    Mod+Shift+Slash     { show-hotkey-overlay; }
+}
+
+include optional=true "local.kdl"
