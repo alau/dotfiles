@@ -20,13 +20,36 @@ stty start undef
 unset zle_bracketed_paste
 zle -N bracketed-paste bracketed-paste-magic
 
-# Auto-run "nvm use" if .nvmrc exists
+# Switch to the node version in the nearest .nvmrc, and back to the
+# default alias (if set) when leaving the project. Missing versions are
+# not installed automatically.
 load-nvmrc() {
-  if [[ -f .nvmrc && -r .nvmrc ]]; then
-    nvm use
+  # Skip during tab completion, which can run cd in a subshell
+  (( $+compstate )) && return
+  (( $+functions[nvm] )) || return
+
+  local nvmrc_path nvmrc_version nvmrc_node_version default_version
+  nvmrc_path="$(nvm_find_nvmrc)"
+
+  if [[ -n $nvmrc_path ]]; then
+    # Let nvm parse .nvmrc, so comments and invalid content are handled
+    nvmrc_version="$(nvm_process_nvmrc "$nvmrc_path")" || return
+    nvmrc_node_version="$(nvm version "$nvmrc_version")"
+
+    if [[ $nvmrc_node_version == N/A ]]; then
+      print -u2 "nvm: node $nvmrc_version from $nvmrc_path is not installed; run 'nvm install'"
+    elif [[ $nvmrc_node_version != "$(nvm version)" ]]; then
+      nvm use --silent "$nvmrc_version"
+    fi
+  elif [[ -n "$(PWD=$OLDPWD nvm_find_nvmrc)" ]]; then
+    default_version="$(nvm version default)"
+    if [[ $default_version != N/A && $default_version != "$(nvm version)" ]]; then
+      nvm use --silent default
+    fi
   fi
 }
 add-zsh-hook chpwd load-nvmrc
+load-nvmrc
 
 if (( $+commands[gnome-keyring-daemon] )); then
   export $(gnome-keyring-daemon --daemonize --start 2> /dev/null)
