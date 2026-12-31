@@ -4,3 +4,6 @@
 
 # Removed with conda
 .condarc
+
+# Removed with zsh-nvm; nvm itself is loaded by the prezto node module
+.zsh/zsh-nvm

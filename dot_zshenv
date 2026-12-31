@@ -31,9 +31,6 @@ export MODULEPATH="$HOME/modules:$MODULEPATH"
 # zsh theme
 export KEYTIMEOUT=1
 
-# zsh-nvm plugin
-export NVM_NO_USE=true
-
 # Set path and manpath
 typeset -gU path manpath
 
