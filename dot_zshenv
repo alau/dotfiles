@@ -34,9 +34,6 @@ export KEYTIMEOUT=1
 # zsh-nvm plugin
 export NVM_NO_USE=true
 
-# virtualenvwrapper
-export VIRTUALENVWRAPPER_PYTHON=/usr/bin/python
-
 # Set path and manpath
 typeset -gU path manpath
 
@@ -47,8 +44,6 @@ fi
 
 path=(
   ./node_modules/.bin
-  $HOME/anaconda2/bin
-  $HOME/anaconda3/bin
   /usr/local/{bin,sbin}
   /usr/{bin,sbin}
   /{bin,sbin}
