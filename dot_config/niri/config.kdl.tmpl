@@ -80,6 +80,10 @@ spawn-at-startup "waybar"
 spawn-at-startup "{{ .chezmoi.homeDir }}/go/bin/niri-float-sticky"
 spawn-at-startup "{{ $niri }}/pin.sh" "watch"
 spawn-at-startup "{{ $niri }}/dock.sh" "watch"
+// Notifications; a click runs the default action. Agent marks from sandbox
+// VMs come in through the spool that task.sh watches.
+spawn-at-startup "mako"
+spawn-at-startup "{{ $niri }}/task.sh" "watch"
 
 // Lock after 10 minutes idle and turn the screens off a minute later; lock
 // before sleep too. Input wakes the screens. Nothing suspends on its own.
@@ -143,6 +147,8 @@ binds {
     Mod+N hotkey-overlay-title="New task" repeat=false { spawn "{{ $niri }}/task.sh" "new"; }
     Mod+Shift+R hotkey-overlay-title="Rename task" repeat=false { spawn "{{ $niri }}/task.sh" "rename"; }
     Mod+Shift+C hotkey-overlay-title="Finish task: close its tiled windows" repeat=false { spawn "{{ $niri }}/task.sh" "finish"; }
+    // An agent's mark shows in its task's name: ● needs you, ◌ working.
+    Mod+G hotkey-overlay-title="Go to the top task that needs you" repeat=false { spawn "{{ $niri }}/task.sh" "attention"; }
     Mod+Tab hotkey-overlay-title="Previous task" { focus-workspace-previous; }
     Mod+O   hotkey-overlay-title="Overview of all tasks" repeat=false { toggle-overview; }
 

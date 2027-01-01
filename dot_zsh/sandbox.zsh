@@ -114,12 +114,26 @@ _sandbox_claude() {
 
     _sandbox_warn "$pid"
 
+    # In a task, tell the guest's Claude hooks which task they belong to and
+    # where to record their state (~/.claude/hooks/task-status.sh). The host
+    # watches $shared/.tasks only (task.sh watch; lib.sh has the same path),
+    # so ad-hoc VMs go without. Each run gets its own folder, removed after
+    # claude exits, so a VM killed mid-session leaves no mark behind. It's
+    # named after this shell's pid, so the host can sweep it if the shell
+    # dies before it gets to.
+    local spool="" taskenv=()
+    if [[ "${TASK_ID:-}" == <-> && "$ws" == "$shared" ]]; then
+        spool="$shared/.tasks/run-$$-$RANDOM"
+        mkdir -p "$spool" && taskenv=(env TASK_ID="$TASK_ID" TASK_SPOOL="$spool")
+    fi
+
     # --no-tmux is implied by `--`, but stated so the intent survives a future
     # change to that default. sandbox-shell.sh printf %q's these itself, so the
     # arguments need no quoting here.
     sandbox shell "$pid" --no-tmux --cwd "$dir" \
-        -- claude --dangerously-skip-permissions "$@"
+        -- "${taskenv[@]}" claude --dangerously-skip-permissions "$@"
     local ret=$?
+    [[ -n "$spool" ]] && rm -rf -- "$spool"
 
     # Only reap what this invocation created, and never the shared VM — other
     # Claude sessions live in it.

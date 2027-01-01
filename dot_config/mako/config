@@ -1,0 +1,2 @@
+# Notifications go away after 15s; a task that needs you keeps its ● mark.
+default-timeout=15000

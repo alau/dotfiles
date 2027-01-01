@@ -109,3 +109,45 @@ move_onto_workspace() {
         focus_workspace_id "$_back_id" || true
     fi
 }
+
+# Agent marks. ~/.claude/hooks/task-status.sh records what each Claude
+# session in a task is doing, and `task.sh render` shows it in the task's
+# name as "<mark> <label>": ● when an agent needs you, ◌ while one works.
+# An unnamed task shows its id as the label ("● 7").
+mark_needs='●'
+mark_working='◌'
+# One JSON file per session, named <task id>.<session id>. Host sessions
+# write here; sandbox VMs write into run folders under the spool, which is
+# inside the VM's mount. sandbox.zsh puts the spool in
+# $SANDBOX_WORKSPACE/.tasks, so keep the two the same.
+task_state_dir="${XDG_RUNTIME_DIR:-/tmp}/tasks"
+task_spool="$HOME/repos/.tasks"
+
+# Print the state a workspace name shows: needs, working or none.
+name_mark() {
+    case "$1" in
+        "$mark_needs "*) echo needs ;;
+        "$mark_working "*) echo working ;;
+        *) echo none ;;
+    esac
+}
+
+# Print the label in name $1 of task $2: the name without its mark, and
+# empty when the mark stands alone in front of the id.
+name_label() {
+    case "$1" in
+        "$mark_needs "* | "$mark_working "*)
+            _label=${1#* }
+            [ "$_label" = "$2" ] || printf '%s' "$_label" ;;
+        *) printf '%s' "$1" ;;
+    esac
+}
+
+# Print the name for task $3 with state $1 and label $2 (empty = unnamed).
+task_name() {
+    case "$1" in
+        needs) printf '%s %s' "$mark_needs" "${2:-$3}" ;;
+        working) printf '%s %s' "$mark_working" "${2:-$3}" ;;
+        *) printf '%s' "$2" ;;
+    esac
+}
