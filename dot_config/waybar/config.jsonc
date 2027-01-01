@@ -1,0 +1,32 @@
+// Thin top bar for the niri session: tasks on the left, resource usage and
+// the clock on the right.
+{
+    "layer": "top",
+    "position": "top",
+    "height": 22,
+    "modules-left": ["niri/workspaces"],
+    "modules-right": ["custom/cpu", "custom/memory", "battery", "tray", "clock"],
+
+    "clock": {
+        "format": "{:%a %d %b %H:%M}",
+        "tooltip-format": "<tt>{calendar}</tt>"
+    },
+    // About a minute of history each; hover for the current value.
+    "custom/cpu": {
+        "exec": "~/.config/waybar/sparkline.sh cpu",
+        "return-type": "json"
+    },
+    "custom/memory": {
+        "exec": "~/.config/waybar/sparkline.sh memory",
+        "return-type": "json"
+    },
+    // Hidden on machines without a battery.
+    "battery": {
+        "format": "BAT {capacity}%",
+        "format-charging": "BAT {capacity}%+",
+        "states": { "warning": 20, "critical": 10 }
+    },
+    "tray": {
+        "spacing": 6
+    }
+}

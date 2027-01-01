@@ -84,3 +84,50 @@ Install from [dropbox install page](https://www.dropbox.com/install-linux).
 
 Copy the contents of `~/.vimium-ff` to the settings page of the plugin.
 
+## niri
+
+`~/.config/niri/config.kdl` is a trial Wayland session that runs alongside
+awesome. Each workspace holds one task, and workspaces are ordered by
+priority. Choose "niri" at the login screen; awesome stays the default.
+`Mod+Shift+/` lists the bindings; the arrow keys work wherever hjkl does.
+
+`Mod+P` pins a window to the right edge of the screen: ⅓ wide (at most
+1280px), full height, and kept on every task. One window is pinned at a
+time, and columns make room for it. `Mod+P` on the pinned window, or any
+other floating window, tiles it back into the current task.
+
+Install by hand while trying it out (no Ansible yet):
+
+```zsh
+sudo dnf install niri fuzzel swaylock waybar xwayland-satellite jq
+go install github.com/probeldev/niri-float-sticky@latest   # keeps floating windows on every task
+```
+
+### Ultrawide
+
+The ultrawide reserves 1280px strips on both sides, the same split as
+awesome's fake screens. Slack floats in the left strip and `Mod+P` pins a
+window to the right one. New columns are ⅓ of the center so three fit. The
+output name differs per machine, so this goes in an unmanaged
+`~/.config/niri/local.kdl`. `niri msg outputs` prints the name to use:
+
+```kdl
+output "DP-1" {
+    layout {
+        default-column-width { proportion 0.33333; }
+        struts {
+            left 1280
+            right 1280
+        }
+    }
+}
+
+// Only here: on other screens Slack tiles like any other window.
+window-rule {
+    match app-id="(?i)^slack$"
+    open-floating true
+    default-floating-position x=0 y=0 relative-to="top-left"
+    default-column-width { fixed 1280; }
+    default-window-height { proportion 1.0; }
+}
+```
