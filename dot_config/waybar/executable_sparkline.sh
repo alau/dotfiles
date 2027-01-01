@@ -33,7 +33,14 @@ case "${1:-}" in
     *) echo "usage: $0 cpu|memory" >&2; exit 2 ;;
 esac
 
+# Start full of zeros, so the graph is its full width from the first line
+# instead of growing for the first minute.
 history=''
+i=0
+while [ "$i" -lt "$samples" ]; do
+    history="$history 0"
+    i=$((i + 1))
+done
 while :; do
     $sample
     # Keep the newest $samples values, oldest first.
