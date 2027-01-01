@@ -16,7 +16,7 @@
 #   terminal  Open a terminal on the focused task.
 set -eu
 
-focused_workspace() { niri msg -j workspaces | jq '.[] | select(.is_focused)'; }
+. "${0%/*}/lib.sh"
 
 # True if a workspace is named $1.
 named() {
@@ -33,61 +33,18 @@ prompt() {
 
 terminal() { niri msg action spawn -- env TASK_ID="$1" kitty --directory "$HOME"; }
 
-# Start a terminal and a Firefox window on task $1. A window opens wherever
-# focus is when it maps, and Firefox can take a few seconds, so switching
-# task meanwhile would strand it there. Instead, watch for the two windows and
-# move each onto the task by id. The event stream starts with every existing
-# window (WindowsChanged), so anything not in that list is new. Gives up
-# after 30 seconds.
-start_task_windows() {
-    timeout 30 niri msg -j event-stream |
-        jq --unbuffered -n 'foreach inputs as $e ({known: null};
-            if $e.WindowsChanged and .known == null then
-                {known: [$e.WindowsChanged.windows[].id], out: "ready"}
-            elif $e.WindowOpenedOrChanged and .known != null then
-                $e.WindowOpenedOrChanged.window as $w
-                | if (any(.known[]; . == $w.id) | not)
-                     and ($w.app_id // "" | test("kitty|firefox"; "i"))
-                  then {known: (.known + [$w.id]), out: $w.id}
-                  else .out = null end
-            else .out = null end;
-            .out | values)' |
-        {
-            read -r _ready || return 0
-            terminal "$1"
-            niri msg action spawn -- firefox --new-window
-            opened=0
-            while [ "$opened" -lt 2 ] && read -r win; do
-                opened=$((opened + 1))
-                task=$(niri msg -j workspaces | jq ".[] | select(.id == $1)")
-                [ -n "$task" ] || continue
-                here=$(niri msg -j windows | jq ".[] | select(.id == $win) | .workspace_id")
-                [ "$here" != "$1" ] || continue
-                # Moving a window can pull focus along with it, so note
-                # where you are and go back there afterwards.
-                back=$(focused_workspace)
-                task_output=$(printf '%s' "$task" | jq -r '.output')
-                if [ "$task_output" != "$(printf '%s' "$back" | jq -r '.output')" ]; then
-                    niri msg action move-window-to-monitor --id "$win" "$task_output" || true
-                fi
-                niri msg action move-window-to-workspace --window-id "$win" --focus false \
-                    "$(printf '%s' "$task" | jq '.idx')" || true
-                if [ "$(focused_workspace | jq '.id')" != "$(printf '%s' "$back" | jq '.id')" ]; then
-                    niri msg action focus-monitor "$(printf '%s' "$back" | jq -r '.output')" || true
-                    niri msg action focus-workspace "$(printf '%s' "$back" | jq '.idx')" || true
-                fi
-            done
-        }
+# Start a terminal and a Firefox window on task $1.
+open_task_windows() {
+    terminal "$1"
+    niri msg action spawn -- firefox --new-window
 }
 
 case "${1:-}" in
     new)
         label=$(prompt 'new task: ') || exit 0
         if [ -n "$label" ] && named "$label"; then
-            # By index, not name: focus-workspace reads "3" as an index.
-            task=$(niri msg -j workspaces | jq --arg name "$label" '.[] | select(.name == $name)')
-            niri msg action focus-monitor "$(printf '%s' "$task" | jq -r '.output')"
-            niri msg action focus-workspace "$(printf '%s' "$task" | jq '.idx')"
+            focus_workspace_id "$(niri msg -j workspaces |
+                jq --arg name "$label" '.[] | select(.name == $name) | .id')"
             exit
         fi
         # niri always keeps an empty workspace at the bottom of each output.
@@ -98,7 +55,8 @@ case "${1:-}" in
         if [ -n "$label" ]; then
             niri msg action set-workspace-name "$label"
         fi
-        start_task_windows "$(focused_workspace | jq '.id')"
+        task=$(focused_workspace | jq '.id')
+        spawn_onto_workspace "$task" 2 'kitty|firefox' open_task_windows "$task"
         ;;
     finish)
         ws=$(focused_workspace)

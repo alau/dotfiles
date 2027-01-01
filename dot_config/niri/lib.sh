@@ -20,7 +20,7 @@ ultrawide_output() {
 window_output_width() {
     _ws=$(niri msg -j windows | jq ".[] | select(.id == $1) | .workspace_id")
     [ -n "$_ws" ] || return 1
-    _output=$(niri msg -j workspaces | jq -r ".[] | select(.id == $_ws) | .output")
+    _output=$(workspace_by_id "$_ws" | jq -r '.output')
     niri msg -j outputs | jq --arg o "$_output" '.[$o].logical.width'
 }
 
@@ -39,4 +39,73 @@ float_at() {
             jq ".[] | select(.id == $1) | .layout.tile_pos_in_workspace_view[0] | floor") &&
         [ -n "$_x" ] &&
         niri msg action move-floating-window --id "$1" -x "$(printf '%+d' $(($3 - _x)))" -y 0
+}
+
+focused_workspace() { niri msg -j workspaces | jq '.[] | select(.is_focused)'; }
+
+# Print workspace $1 (an id) as JSON, or nothing if there's no such
+# workspace. $1 can be anything, such as a stale or garbled TASK_ID.
+workspace_by_id() {
+    niri msg -j workspaces | jq --arg id "$1" '.[] | select((.id | tostring) == $id)'
+}
+
+# Focus workspace $1 (an id), on whichever output it's on. By index, not
+# name: focus-workspace reads a name like "3" as an index.
+focus_workspace_id() {
+    _fws=$(workspace_by_id "$1")
+    [ -n "$_fws" ] || return 1
+    niri msg action focus-monitor "$(printf '%s' "$_fws" | jq -r '.output')" &&
+        niri msg action focus-workspace "$(printf '%s' "$_fws" | jq '.idx')"
+}
+
+# Run "$@" and move the $2 new windows it opens, matched by app id against
+# the regex $3, onto workspace $1. A window opens wherever focus is when it
+# maps, which can be seconds later, and you may have moved on by then, so
+# each is moved by id without taking you along. The event stream starts
+# with every existing window (WindowsChanged), so anything not in that list
+# is new. Gives up after 30 seconds.
+spawn_onto_workspace() {
+    _target=$1 _count=$2 _apps=$3
+    shift 3
+    timeout 30 niri msg -j event-stream |
+        jq --unbuffered -n --arg apps "$_apps" 'foreach inputs as $e ({known: null};
+            if $e.WindowsChanged and .known == null then
+                {known: [$e.WindowsChanged.windows[].id], out: "ready"}
+            elif $e.WindowOpenedOrChanged and .known != null then
+                $e.WindowOpenedOrChanged.window as $w
+                | if (any(.known[]; . == $w.id) | not)
+                     and ($w.app_id // "" | test($apps; "i"))
+                  then {known: (.known + [$w.id]), out: $w.id}
+                  else .out = null end
+            else .out = null end;
+            .out | values)' |
+        {
+            read -r _ready || return 0
+            "$@"
+            _opened=0
+            while [ "$_opened" -lt "$_count" ] && read -r _win; do
+                _opened=$((_opened + 1))
+                move_onto_workspace "$_win" "$_target"
+            done
+        }
+}
+
+# Move window $1 onto workspace $2, then put focus back where it was:
+# moving a window can pull focus along with it. Does nothing if the window
+# is already there or the workspace is gone.
+move_onto_workspace() {
+    _mws=$(workspace_by_id "$2")
+    [ -n "$_mws" ] || return 0
+    [ "$(niri msg -j windows | jq ".[] | select(.id == $1) | .workspace_id")" != "$2" ] || return 0
+    _back_id=$(focused_workspace | jq '.id')
+    _back_output=$(focused_workspace | jq -r '.output')
+    _mws_output=$(printf '%s' "$_mws" | jq -r '.output')
+    if [ "$_mws_output" != "$_back_output" ]; then
+        niri msg action move-window-to-monitor --id "$1" "$_mws_output" || true
+    fi
+    niri msg action move-window-to-workspace --window-id "$1" --focus false \
+        "$(printf '%s' "$_mws" | jq '.idx')" || true
+    if [ "$(focused_workspace | jq '.id')" != "$_back_id" ]; then
+        focus_workspace_id "$_back_id" || true
+    fi
 }

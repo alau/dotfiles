@@ -1,0 +1,7 @@
+{{ if not .headless -}}
+#!/bin/sh
+# Make link.sh the default browser, so links open in their task's Firefox
+# window. Runs again if the desktop entry changes.
+# task-link.desktop: {{ include "dot_local/share/applications/task-link.desktop.tmpl" | sha256sum }}
+xdg-settings set default-web-browser task-link.desktop
+{{ end -}}
