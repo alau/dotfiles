@@ -80,9 +80,7 @@ spawn-at-startup "waybar"
 spawn-at-startup "{{ .chezmoi.homeDir }}/go/bin/niri-float-sticky"
 spawn-at-startup "{{ $niri }}/pin.sh" "watch"
 spawn-at-startup "{{ $niri }}/dock.sh" "watch"
-// Notifications; a click runs the default action. Agent marks from sandbox
-// VMs come in through the spool that task.sh watches.
-spawn-at-startup "mako"
+// Agent marks from sandbox VMs come in through the spool task.sh watches.
 spawn-at-startup "{{ $niri }}/task.sh" "watch"
 
 // Lock after 10 minutes idle and turn the screens off a minute later; lock

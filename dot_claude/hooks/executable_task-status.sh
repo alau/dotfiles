@@ -33,19 +33,18 @@ render() {
     "$HOME/.config/niri/task.sh" render "$TASK_ID" </dev/null >/dev/null 2>&1
 }
 
-reason= message=
 case "$(field .hook_event_name)" in
     UserPromptSubmit | PreToolUse | PostToolUse)
         state=working
         # Every tool call lands here; only a change is worth a write.
         [ "$(jq -r .state "$file" 2>/dev/null)" != working ] || exit 0 ;;
     Stop)
-        state=needs reason=done message=$(field .last_assistant_message) ;;
+        state=needs ;;
     Notification)
-        state=needs message=$(field .message)
+        # settings.json only sends permission prompts and questions, but
+        # an idle reminder must not count.
         case "$(field .notification_type)" in
-            permission_prompt) reason=permission ;;
-            elicitation_dialog) reason=question ;;
+            permission_prompt | elicitation_dialog) state=needs ;;
             *) exit 0 ;;
         esac ;;
     SessionEnd)
@@ -74,9 +73,8 @@ fi
 mkdir -p "$dir" 2>/dev/null || exit 0
 # Written aside and moved in, so readers never see half a file.
 tmp="$dir/.$TASK_ID.$session.tmp"
-jq -n --arg state "$state" --arg reason "$reason" --arg message "$message" \
-    --arg pid "$pid" '{state: $state, reason: $reason, message: ($message | .[0:500]),
-        time: now, pid: ($pid | tonumber? // null)}' >"$tmp" 2>/dev/null &&
+jq -n --arg state "$state" --arg pid "$pid" \
+    '{state: $state, pid: ($pid | tonumber? // null)}' >"$tmp" 2>/dev/null &&
     mv -f "$tmp" "$file" 2>/dev/null
 render
 exit 0

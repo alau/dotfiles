@@ -16,8 +16,7 @@
 #   terminal  Open a terminal on the focused task.
 #   attention Focus the top task on the focused output whose agent needs
 #             you. Nothing happens if that's the current task, or none does.
-#   render    Show task ID's agent state in its name (see lib.sh), and
-#             notify when it changes to needing you while you're elsewhere.
+#   render    Show task ID's agent state in its name (see lib.sh).
 #   watch     Render tasks as sandbox VMs write their state into the spool,
 #             and all of them every 30s, to clear agents that died silently.
 #             Unnamed tasks on another screen take a brief trip of focus to
@@ -105,20 +104,6 @@ set_name() {
     fi
 }
 
-# Notify that task $1 with label $2 needs you, because of state $3 (JSON).
-# A click focuses the task. notify-send waits for the click, so it runs in
-# the background, letting go of the render lock and the caller's output.
-notify() {
-    _title=${2:-task $1}
-    _body=$(printf '%s' "$3" | jq -r '
-        ({done: "Done", permission: "Needs permission", question: "Has a question"}[.reason // ""] // "Needs you")
-        + (if (.message // "") != "" then ": " + (.message | .[0:200]) else "" end)')
-    (
-        _action=$(notify-send --app-name=Tasks --action=default=Open "$_title" "$_body") &&
-            [ "$_action" = default ] && focus_workspace_id "$1"
-    ) 9>&- </dev/null >/dev/null 2>&1 &
-}
-
 render() {
     ws=$(workspace_by_id "$1")
     if [ -z "$ws" ]; then
@@ -134,10 +119,6 @@ render() {
     [ "$want" != "$(name_mark "$name")" ] || return 0
     label=$(name_label "$name" "$1")
     set_name "$ws" "$(task_name "$want" "$label" "$1")"
-    if [ "$want" = needs ] && [ "$(printf '%s' "$ws" | jq '.is_focused')" != true ]; then
-        notify "$1" "$label" "$(printf '%s' "$states" |
-            jq -c '[.[] | select(.state == "needs")] | max_by(.time // 0)')"
-    fi
 }
 
 # Render every task that has recorded states or shows a mark, after
@@ -163,8 +144,8 @@ render_all() {
 }
 
 # Take the render lock for the rest of the script, so a hook and the
-# watcher can't both see a mark change and notify twice, and a rename can't
-# write back a mark that changed while its prompt was open.
+# watcher can't both rename a task at once, and a rename can't write back
+# a mark that changed while its prompt was open.
 lock() {
     mkdir -p "$task_state_dir"
     exec 9>"$task_state_dir/.lock"
