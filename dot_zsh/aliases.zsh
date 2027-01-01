@@ -111,6 +111,8 @@ _local_claude() {
 alias qw="_local_claude --bare --strict-mcp-config --mcp-config '{\"mcpServers\": {}}'"
 alias qwm='_local_claude --bare'
 alias qwf='_local_claude'
+# Start Claude in the home repo, then return to where you were.
+ccd() { (cd ~/repos/home/main && claude "$@") }
 
 # Disabled corrections
 alias gulp='nocorrect gulp'
