@@ -20,7 +20,7 @@ window#waybar {
     color: #ffffff;
 }
 
-#custom-cpu, #custom-memory, #battery, #tray, #clock {
+#custom-cpu, #custom-memory, #wireplumber, #backlight, #battery, #tray, #clock {
     padding: 0 8px;
 }
 
@@ -30,6 +30,10 @@ window#waybar {
 
 #custom-memory {
     color: #81a2be;
+}
+
+#wireplumber.muted {
+    color: #969896;
 }
 
 #battery.warning {

@@ -5,7 +5,7 @@
     "position": "top",
     "height": 22,
     "modules-left": ["niri/workspaces"],
-    "modules-right": ["custom/cpu", "custom/memory", "battery", "tray", "clock"],
+    "modules-right": ["custom/cpu", "custom/memory", "wireplumber", "backlight", "battery", "tray", "clock"],
 
     "clock": {
         "format": "{:%a %d %b %H:%M}",
@@ -19,6 +19,19 @@
     "custom/memory": {
         "exec": "~/.config/waybar/sparkline.sh memory",
         "return-type": "json"
+    },
+    // Stands in for an on-screen display for the volume keys. Click mutes,
+    // scrolling steps 5% like the keys, and neither goes above 100%.
+    "wireplumber": {
+        "format": "VOL {volume}%",
+        "format-muted": "VOL muted",
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "scroll-step": 5,
+        "max-volume": 100
+    },
+    // Hidden on machines without a backlight.
+    "backlight": {
+        "format": "BRI {percent}%"
     },
     // Hidden on machines without a battery.
     "battery": {
