@@ -1,7 +1,7 @@
 {{- $niri := printf "%s/.config/niri" .chezmoi.homeDir -}}
 {{- /* Unshifted number row of the custom Dvorak layout, for tasks 1-10. */ -}}
 {{- $numberRow := list "asterisk" "bracketleft" "equal" "parenleft" "braceleft" "braceright" "parenright" "plus" "bracketright" "exclam" -}}
-// niri spike: one workspace per task, ordered by priority (top = most
+// niri: one workspace per task, ordered by priority (top = most
 // important). awesome stays the default session; pick niri at the login screen.
 //
 // Machine-specific output config (the ultrawide's side struts) lives in
@@ -24,7 +24,8 @@ layout {
     center-focused-column "never"
 
     default-column-width { proportion 0.5; }
-    // width.sh steps through these in order, stopping at either end.
+    // width.sh steps through these in order, stopping at either end. It
+    // keeps its own copy, so change both together.
     preset-column-widths {
         proportion 0.33333
         proportion 0.5
@@ -53,10 +54,12 @@ environment {
 spawn-at-startup "waybar"
 
 // Every floating window is sticky: niri-float-sticky moves it along to
-// whichever task you switch to. Mod+P pins a window that way. On the
+// whichever task you switch to. Mod+P pins a window that way, and
+// "pin.sh watch" releases the pin's strip when that window closes. On the
 // ultrawide, local.kdl also floats Slack into the left strip.
 // Absolute path: the display manager's session doesn't have ~/go/bin on PATH.
 spawn-at-startup "{{ .chezmoi.homeDir }}/go/bin/niri-float-sticky"
+spawn-at-startup "{{ $niri }}/pin.sh" "watch"
 
 binds {
     // hjkl: h/l are columns within a task, j/k are tasks (down = lower
@@ -85,14 +88,14 @@ binds {
     Mod+Shift+Down  hotkey-overlay-title=null { move-window-to-workspace-down; }
     Mod+Shift+Up    hotkey-overlay-title=null { move-window-to-workspace-up; }
 
-    Mod+Ctrl+H hotkey-overlay-title="Narrower column" { spawn "{{ $niri }}/width.sh" "narrower"; }
-    Mod+Ctrl+L hotkey-overlay-title="Wider column" { spawn "{{ $niri }}/width.sh" "wider"; }
+    Mod+Ctrl+H hotkey-overlay-title="Narrower column" repeat=false { spawn "{{ $niri }}/width.sh" "narrower"; }
+    Mod+Ctrl+L hotkey-overlay-title="Wider column" repeat=false { spawn "{{ $niri }}/width.sh" "wider"; }
     Mod+Ctrl+J hotkey-overlay-title="Move task down in priority" { move-workspace-down; }
     Mod+Ctrl+K hotkey-overlay-title="Move task up in priority" { move-workspace-up; }
     Mod+Ctrl+Comma hotkey-overlay-title=null { move-workspace-down; }
     Mod+Ctrl+Colon hotkey-overlay-title=null { move-workspace-up; }
-    Mod+Ctrl+Left  hotkey-overlay-title=null { spawn "{{ $niri }}/width.sh" "narrower"; }
-    Mod+Ctrl+Right hotkey-overlay-title=null { spawn "{{ $niri }}/width.sh" "wider"; }
+    Mod+Ctrl+Left  hotkey-overlay-title=null repeat=false { spawn "{{ $niri }}/width.sh" "narrower"; }
+    Mod+Ctrl+Right hotkey-overlay-title=null repeat=false { spawn "{{ $niri }}/width.sh" "wider"; }
     Mod+Ctrl+Down  hotkey-overlay-title=null { move-workspace-down; }
     Mod+Ctrl+Up    hotkey-overlay-title=null { move-workspace-up; }
 
@@ -125,4 +128,6 @@ binds {
     Mod+Shift+Slash hotkey-overlay-title="Show these bindings" { show-hotkey-overlay; }
 }
 
+// Written by pin.sh while a window is pinned: reserves its strip.
+include optional=true "pin.kdl"
 include optional=true "local.kdl"

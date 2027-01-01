@@ -72,12 +72,17 @@ Install from [dropbox install page](https://www.dropbox.com/install-linux).
 
 Copy the contents of `~/.vimium-ff` to the settings page of the plugin.
 
-## niri (spike)
+## niri
 
 `~/.config/niri/config.kdl` is a trial Wayland session that runs alongside
 awesome. Each workspace holds one task, and workspaces are ordered by
 priority. Choose "niri" at the login screen; awesome stays the default.
 `Mod+Shift+/` lists the bindings; the arrow keys work wherever hjkl does.
+
+`Mod+P` pins a window to the right edge of the screen: ⅓ wide (at most
+1280px), full height, and kept on every task. One window is pinned at a
+time, and columns make room for it. `Mod+P` on the pinned window, or any
+other floating window, tiles it back into the current task.
 
 Install by hand while trying it out (no Ansible yet):
 
@@ -114,33 +119,3 @@ window-rule {
     default-window-height { proportion 1.0; }
 }
 ```
-
-### What to check
-
-1. The number row, `Mod+:`/`Mod+,` and hjkl all feel right for moving
-   between and reordering tasks.
-2. `Mod+P` pins to about a third of the laptop screen, and 1280px on the
-   ultrawide.
-3. The CPU and memory sparklines are readable at a glance.
-4. `Mod+Escape` locks, and `Mod+Shift+Escape` offers hibernate, power off
-   and quit.
-5. Slack and a pinned window stay in their strips on the ultrawide while
-   you switch tasks, with no noticeable flicker or lag.
-
-Things the config guesses at, and their fallbacks:
-
-- Slack's floating position is relative to the working area. If struts
-  shrink that area, Slack lands inside the center and needs a negative `x`.
-- `pin.sh` assumes the tile position it reads is measured from the output's
-  left edge. If pinned windows land a strip off, that's wrong.
-- `width.sh` lets niri wrap around at the ends and then steps back, so the
-  column briefly flashes to the other end. It waits up to 0.5s for the
-  window to resize; a slower app keeps the wrapped width.
-- Every floating window is sticky, so dialogs follow you while open.
-- The docs say left and right struts let the neighbouring column peek out.
-  That can clutter the strips.
-- If niri-float-sticky lags, try `nirius toggle-follow-mode`.
-- Slack counts as a window on whatever workspace it follows you to. A task
-  whose last window you close only disappears once you switch away from it.
-- The Slack rule in `local.kdl` applies to every screen attached to that
-  machine, not just the ultrawide.
