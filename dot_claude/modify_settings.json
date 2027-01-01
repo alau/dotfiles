@@ -27,7 +27,6 @@ read -r -d '' BASE << 'BASEJSON' || true
       "denyRead": ["~/", "/root", "/srv", "/mnt", "/media"],
       "allowRead": [
         "~/repos",
-        "~/.local/share/chezmoi",
         "~/.agents",
         "~/.claude",
         "~/.gitconfig",
