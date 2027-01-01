@@ -3,13 +3,14 @@
 # niri's own preset switching wraps around, and IPC doesn't expose the
 # working area needed to tell which preset a column is at, so this sets the
 # widths itself and remembers each window's preset. A window this hasn't
-# resized yet is assumed to be at default-column-width (½).
+# resized yet is assumed to be at default-column-width: ⅓ on the ultrawide,
+# ½ everywhere else.
 # Usage: width.sh narrower|wider
 set -eu
+. "${0%/*}/lib.sh"
 
 # Keep in step with preset-column-widths in config.kdl.
 presets="33.333 50 66.667 100"
-default=2
 
 case "${1:-}" in
     wider)    step=1 ;;
@@ -22,6 +23,12 @@ id=$(printf '%s' "$win" | jq '.id')
 [ "$id" = null ] && exit 0
 # Floating windows (the pin, Slack) aren't in a column.
 [ "$(printf '%s' "$win" | jq '.is_floating')" = true ] && exit 0
+
+if [ "$(niri msg -j focused-output | jq -r '.name')" = "$(ultrawide_output)" ]; then
+    default=1
+else
+    default=2
+fi
 
 state=${XDG_RUNTIME_DIR:?}/niri-width/$id
 mkdir -p "${state%/*}"

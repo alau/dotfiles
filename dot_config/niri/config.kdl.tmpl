@@ -1,11 +1,14 @@
 {{- $niri := printf "%s/.config/niri" .chezmoi.homeDir -}}
 {{- /* Unshifted number row of the custom Dvorak layout, for tasks 1-10. */ -}}
+{{- /* The ultrawide, as niri names it: "make model serial" from `niri msg
+     outputs`. TODO: the real name; this placeholder matches nothing. */ -}}
+{{- $ultrawide := "Unknown Ultrawide Unknown" -}}
 {{- $numberRow := list "asterisk" "bracketleft" "equal" "parenleft" "braceleft" "braceright" "parenright" "plus" "bracketright" "exclam" -}}
 // niri: one workspace per task, ordered by priority (top = most
 // important). awesome stays the default session; pick niri at the login screen.
 //
-// Machine-specific output config (the ultrawide's side struts) lives in
-// local.kdl next to this file, outside chezmoi. See README.md.
+// Config for one machine's own displays (say the desktop's arrangement)
+// goes in local.kdl next to this file, outside chezmoi.
 //
 // Mod+Shift+/ lists the bindings. The arrow keys mirror hjkl and aren't listed.
 
@@ -34,6 +37,20 @@ layout {
     }
 }
 
+// The ultrawide (docked laptop): 1280px strips on both sides, the same split
+// as awesome's fake screens. dock.sh floats Slack into the left one and
+// Mod+P pins into the right one. New columns are ⅓ of the center so three
+// fit; width.sh knows this too.
+output "{{ $ultrawide }}" {
+    layout {
+        default-column-width { proportion 0.33333; }
+        struts {
+            left 1280
+            right 1280
+        }
+    }
+}
+
 animations {
     // Switching task is the most common action, so it's instant. The rest
     // stays animated to show where a column went, just faster.
@@ -49,6 +66,8 @@ hotkey-overlay {
 
 environment {
     ELECTRON_OZONE_PLATFORM_HINT "auto"
+    // For the scripts here, so they can tell the ultrawide apart.
+    NIRI_ULTRAWIDE "{{ $ultrawide }}"
 }
 
 spawn-at-startup "waybar"
@@ -56,10 +75,19 @@ spawn-at-startup "waybar"
 // Every floating window is sticky: niri-float-sticky moves it along to
 // whichever task you switch to. Mod+P pins a window that way, and
 // "pin.sh watch" releases the pin's strip when that window closes. On the
-// ultrawide, local.kdl also floats Slack into the left strip.
+// ultrawide, "dock.sh watch" floats Slack into the left strip.
 // Absolute path: the display manager's session doesn't have ~/go/bin on PATH.
 spawn-at-startup "{{ .chezmoi.homeDir }}/go/bin/niri-float-sticky"
 spawn-at-startup "{{ $niri }}/pin.sh" "watch"
+spawn-at-startup "{{ $niri }}/dock.sh" "watch"
+
+// Lock after 10 minutes idle and turn the screens off a minute later; lock
+// before sleep too. Input wakes the screens. Nothing suspends on its own.
+spawn-at-startup "swayidle" "-w" \
+    "timeout" "600" "swaylock -f" \
+    "timeout" "660" "niri msg action power-off-monitors" \
+    "before-sleep" "swaylock -f" \
+    "lock" "swaylock -f"
 
 binds {
     // hjkl: h/l are columns within a task, j/k are tasks (down = lower
@@ -111,11 +139,15 @@ binds {
 {{- end }}
 {{- end }}
 
+    // Tasks. TASK_ID in a task's terminals is its workspace id.
+    Mod+N hotkey-overlay-title="New task" repeat=false { spawn "{{ $niri }}/task.sh" "new"; }
+    Mod+Shift+R hotkey-overlay-title="Rename task" repeat=false { spawn "{{ $niri }}/task.sh" "rename"; }
+    Mod+Shift+C hotkey-overlay-title="Finish task: close its tiled windows" repeat=false { spawn "{{ $niri }}/task.sh" "finish"; }
     Mod+Tab hotkey-overlay-title="Previous task" { focus-workspace-previous; }
     Mod+O   hotkey-overlay-title="Overview of all tasks" repeat=false { toggle-overview; }
 
     // Windows
-    Mod+A hotkey-overlay-title="Terminal" repeat=false { spawn "kitty"; }
+    Mod+A hotkey-overlay-title="Terminal" repeat=false { spawn "{{ $niri }}/task.sh" "terminal"; }
     Mod+R hotkey-overlay-title="Launcher" repeat=false { spawn "fuzzel"; }
     Mod+C hotkey-overlay-title="Close window" repeat=false { close-window; }
     Mod+F hotkey-overlay-title="Fullscreen" { fullscreen-window; }
@@ -125,6 +157,14 @@ binds {
     // can't end the session.
     Mod+Escape hotkey-overlay-title="Lock" repeat=false { spawn "swaylock" "-f"; }
     Mod+Shift+Escape hotkey-overlay-title="Power menu: hibernate, power off, quit" repeat=false { spawn "{{ $niri }}/power.sh"; }
+    // Hardware keys. They repeat while held and work on the lock screen.
+    XF86MonBrightnessUp   allow-when-locked=true hotkey-overlay-title=null { spawn "brightnessctl" "--class=backlight" "set" "5%+"; }
+    XF86MonBrightnessDown allow-when-locked=true hotkey-overlay-title=null { spawn "brightnessctl" "--class=backlight" "set" "5%-"; }
+    XF86AudioRaiseVolume  allow-when-locked=true hotkey-overlay-title=null { spawn "wpctl" "set-volume" "--limit" "1.0" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioLowerVolume  allow-when-locked=true hotkey-overlay-title=null { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioMute         allow-when-locked=true hotkey-overlay-title=null { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86AudioMicMute      allow-when-locked=true hotkey-overlay-title=null { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+
     Mod+Shift+Slash hotkey-overlay-title="Show these bindings" { show-hotkey-overlay; }
 }
 

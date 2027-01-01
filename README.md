@@ -91,43 +91,37 @@ awesome. Each workspace holds one task, and workspaces are ordered by
 priority. Choose "niri" at the login screen; awesome stays the default.
 `Mod+Shift+/` lists the bindings; the arrow keys work wherever hjkl does.
 
+Each task is a workspace, and its terminals get the workspace id as
+`TASK_ID`. `Mod+N` asks for a label and starts a task at the bottom with a
+terminal and a Firefox window. `Mod+Shift+R` renames the task, and
+`Mod+Shift+C` finishes it: its tiled windows close, with no confirmation,
+and the workspace goes. Worktrees are left alone.
+
 `Mod+P` pins a window to the right edge of the screen: ⅓ wide (at most
 1280px), full height, and kept on every task. One window is pinned at a
 time, and columns make room for it. `Mod+P` on the pinned window, or any
 other floating window, tiles it back into the current task.
 
+The screen locks after 10 minutes idle and turns off a minute later.
+
 Install by hand while trying it out (no Ansible yet):
 
 ```zsh
-sudo dnf install niri fuzzel swaylock waybar xwayland-satellite jq
+sudo dnf install niri fuzzel swaylock swayidle brightnessctl waybar xwayland-satellite jq
 go install github.com/probeldev/niri-float-sticky@latest   # keeps floating windows on every task
 ```
 
 ### Ultrawide
 
-The ultrawide reserves 1280px strips on both sides, the same split as
-awesome's fake screens. Slack floats in the left strip and `Mod+P` pins a
-window to the right one. New columns are ⅓ of the center so three fit. The
-output name differs per machine, so this goes in an unmanaged
-`~/.config/niri/local.kdl`. `niri msg outputs` prints the name to use:
+Docked to the ultrawide, the laptop reserves 1280px strips on both sides,
+the same split as awesome's fake screens. Slack floats in the left strip
+and `Mod+P` pins a window to the right one. New columns are ⅓ of the center
+so three fit. When the ultrawide is unplugged, Slack tiles back into the
+current task. With the lid closed, niri turns the laptop panel off.
 
-```kdl
-output "DP-1" {
-    layout {
-        default-column-width { proportion 0.33333; }
-        struts {
-            left 1280
-            right 1280
-        }
-    }
-}
+niri recognises the ultrawide by make, model and serial. Set `$ultrawide`
+at the top of `dot_config/niri/config.kdl.tmpl` to the quoted name that
+`niri msg outputs` prints for it while docked.
 
-// Only here: on other screens Slack tiles like any other window.
-window-rule {
-    match app-id="(?i)^slack$"
-    open-floating true
-    default-floating-position x=0 y=0 relative-to="top-left"
-    default-column-width { fixed 1280; }
-    default-window-height { proportion 1.0; }
-}
-```
+Anything specific to one machine, like the desktop's display arrangement,
+goes in an unmanaged `~/.config/niri/local.kdl`.

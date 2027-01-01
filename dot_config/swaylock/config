@@ -1,0 +1,3 @@
+# Black instead of the default light gray. Read by every swaylock started
+# in the niri session: Mod+Escape, idle and before sleep.
+color=000000
