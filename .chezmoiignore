@@ -14,6 +14,7 @@ nvim-pack-lock.json
 .config/awesome
 .config/kitty
 .config/niri
+.config/swaylock
 .config/waybar
 .fonts
 .jupyter
