@@ -31,6 +31,13 @@ id=$(printf '%s' "$win" | jq '.id')
 [ "$id" = null ] && exit 0
 old=$(pinned)
 
+# If the watcher missed the pinned window closing (say it wasn't running),
+# the strip is still reserved for a window that's gone. Release it.
+if [ -n "$old" ] && [ "$(niri msg -j windows | jq "any(.[]; .id == $old)")" = false ]; then
+    rm -f "$reservation"
+    old=
+fi
+
 if [ "$(printf '%s' "$win" | jq '.is_floating')" = true ]; then
     niri msg action move-window-to-tiling --id "$id"
     if [ "$id" = "$old" ]; then
@@ -40,8 +47,7 @@ if [ "$(printf '%s' "$win" | jq '.is_floating')" = true ]; then
 fi
 
 if [ -n "$old" ]; then
-    # The old pin may already be gone if the watcher missed its closing.
-    niri msg action move-window-to-tiling --id "$old" 2>/dev/null || true
+    niri msg action move-window-to-tiling --id "$old"
 fi
 
 output_width=$(niri msg -j focused-output | jq '.logical.width')
