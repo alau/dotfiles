@@ -1,0 +1,6 @@
+# Worktrunk project config. chezmoi ignores dot-prefixed paths in the source
+# root, so this file is not applied to $HOME.
+
+# The external_* directories are submodules that chezmoi copies as-is, so a
+# worktree without them renders an incomplete home directory.
+pre-start = "git submodule update --init --recursive"
