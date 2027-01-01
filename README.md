@@ -104,6 +104,12 @@ makes `~/.config/niri/link.sh` the default browser for this; outside niri
 it hands links straight to Firefox. If Firefox asks to be the default
 browser, say no, or links stop following tasks.
 
+Claude sessions in a task mark its name: `●` when an agent needs you
+(it finished, or wants permission or an answer) and `◌` while one works.
+The mark stays until the agent's state changes. `Mod+G` goes to the top `●` task on the current screen. Sessions started
+with `wtc` or `ccs` report from the sandbox VM too, as long as they run
+in the shared `~/repos` workspace.
+
 `Mod+P` pins a window to the right edge of the screen: ⅓ wide (at most
 1280px), full height, and kept on every task. One window is pinned at a
 time, and columns make room for it. `Mod+P` on the pinned window, or any
@@ -114,7 +120,7 @@ The screen locks after 10 minutes idle and turns off a minute later.
 Install by hand while trying it out (no Ansible yet):
 
 ```zsh
-sudo dnf install niri fuzzel swaylock swayidle brightnessctl waybar xwayland-satellite jq
+sudo dnf install niri fuzzel swaylock swayidle brightnessctl waybar xwayland-satellite jq inotify-tools
 go install github.com/probeldev/niri-float-sticky@latest   # keeps floating windows on every task
 ```
 

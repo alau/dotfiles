@@ -160,6 +160,14 @@ read -r -d '' BASE << 'BASEJSON' || true
     "CLAUDE_CODE_ATTRIBUTION_HEADER": "0"
   },
   "awaySummaryEnabled": false,
+  "hooks": {
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "~/.claude/hooks/task-status.sh", "timeout": 10 }] }],
+    "PreToolUse": [{ "hooks": [{ "type": "command", "command": "~/.claude/hooks/task-status.sh", "timeout": 10 }] }],
+    "PostToolUse": [{ "hooks": [{ "type": "command", "command": "~/.claude/hooks/task-status.sh", "timeout": 10 }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "~/.claude/hooks/task-status.sh", "timeout": 10 }] }],
+    "Notification": [{ "matcher": "permission_prompt|elicitation_dialog", "hooks": [{ "type": "command", "command": "~/.claude/hooks/task-status.sh", "timeout": 10 }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "~/.claude/hooks/task-status.sh", "timeout": 10 }] }]
+  },
   "statusLine": {
     "type": "command",
     "command": "~/.claude/statusline-command.sh"
