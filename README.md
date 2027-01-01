@@ -104,18 +104,28 @@ output "DP-1" {
         }
     }
 }
+
+// Only here: on other screens Slack tiles like any other window.
+window-rule {
+    match app-id="(?i)^slack$"
+    open-floating true
+    default-floating-position x=0 y=0 relative-to="top-left"
+    default-column-width { fixed 1280; }
+    default-window-height { proportion 1.0; }
+}
 ```
 
 ### What to check
 
-1. The hjkl keys feel right, and `Mod+Ctrl+j/k` reorders tasks.
-2. `Mod+Ctrl+h/l` steps the width through ⅓, ½, ⅔ and full, stopping at
-   the ends.
-3. Task switching feels instant, and the remaining animations are fast
-   enough.
-4. The bar shows what you need at a glance.
-5. Slack and a window pinned with `Mod+P` stay in their strips while you
-   switch tasks, with no noticeable flicker or lag.
+1. The number row, `Mod+:`/`Mod+,` and hjkl all feel right for moving
+   between and reordering tasks.
+2. `Mod+P` pins to about a third of the laptop screen, and 1280px on the
+   ultrawide.
+3. The CPU and memory sparklines are readable at a glance.
+4. `Mod+Escape` locks, and `Mod+Shift+Escape` offers hibernate, power off
+   and quit.
+5. Slack and a pinned window stay in their strips on the ultrawide while
+   you switch tasks, with no noticeable flicker or lag.
 
 Things the config guesses at, and their fallbacks:
 
@@ -132,5 +142,5 @@ Things the config guesses at, and their fallbacks:
 - If niri-float-sticky lags, try `nirius toggle-follow-mode`.
 - Slack counts as a window on whatever workspace it follows you to. A task
   whose last window you close only disappears once you switch away from it.
-- Slack also floats on the laptop and dual-display setups. A real config
-  needs to handle that per output.
+- The Slack rule in `local.kdl` applies to every screen attached to that
+  machine, not just the ultrawide.

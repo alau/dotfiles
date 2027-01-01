@@ -1,5 +1,6 @@
-{{- $slack := "(?i)^slack$" -}}
 {{- $niri := printf "%s/.config/niri" .chezmoi.homeDir -}}
+{{- /* Unshifted number row of the custom Dvorak layout, for tasks 1-10. */ -}}
+{{- $numberRow := list "asterisk" "bracketleft" "equal" "parenleft" "braceleft" "braceright" "parenright" "plus" "bracketright" "exclam" -}}
 // niri spike: one workspace per task, ordered by priority (top = most
 // important). awesome stays the default session; pick niri at the login screen.
 //
@@ -52,27 +53,22 @@ environment {
 spawn-at-startup "waybar"
 
 // Every floating window is sticky: niri-float-sticky moves it along to
-// whichever task you switch to. Mod+P pins a window that way, and Slack
-// opens floating in the left strip.
+// whichever task you switch to. Mod+P pins a window that way. On the
+// ultrawide, local.kdl also floats Slack into the left strip.
 // Absolute path: the display manager's session doesn't have ~/go/bin on PATH.
 spawn-at-startup "{{ .chezmoi.homeDir }}/go/bin/niri-float-sticky"
-
-window-rule {
-    match app-id="{{ $slack }}"
-    open-floating true
-    default-floating-position x=0 y=0 relative-to="top-left"
-    default-column-width { fixed 1280; }
-    default-window-height { proportion 1.0; }
-}
 
 binds {
     // hjkl: h/l are columns within a task, j/k are tasks (down = lower
     // priority). Plain Mod focuses, Shift moves the window, Ctrl resizes the
-    // column or moves the whole task. The arrow keys do the same as hjkl.
+    // column or moves the whole task. ":" and "," do the same as k and j, and
+    // the arrow keys the same as hjkl.
     Mod+H hotkey-overlay-title="Focus column left" { focus-column-left; }
     Mod+L hotkey-overlay-title="Focus column right" { focus-column-right; }
     Mod+J hotkey-overlay-title="Focus task below" { focus-workspace-down; }
     Mod+K hotkey-overlay-title="Focus task above" { focus-workspace-up; }
+    Mod+Comma hotkey-overlay-title=null { focus-workspace-down; }
+    Mod+Colon hotkey-overlay-title=null { focus-workspace-up; }
     Mod+Left  hotkey-overlay-title=null { focus-column-left; }
     Mod+Right hotkey-overlay-title=null { focus-column-right; }
     Mod+Down  hotkey-overlay-title=null { focus-workspace-down; }
@@ -82,6 +78,8 @@ binds {
     Mod+Shift+L hotkey-overlay-title="Move column right" { move-column-right; }
     Mod+Shift+J hotkey-overlay-title="Move window to task below" { move-window-to-workspace-down; }
     Mod+Shift+K hotkey-overlay-title="Move window to task above" { move-window-to-workspace-up; }
+    Mod+Shift+Comma hotkey-overlay-title=null { move-window-to-workspace-down; }
+    Mod+Shift+Colon hotkey-overlay-title=null { move-window-to-workspace-up; }
     Mod+Shift+Left  hotkey-overlay-title=null { move-column-left; }
     Mod+Shift+Right hotkey-overlay-title=null { move-column-right; }
     Mod+Shift+Down  hotkey-overlay-title=null { move-window-to-workspace-down; }
@@ -91,10 +89,24 @@ binds {
     Mod+Ctrl+L hotkey-overlay-title="Wider column" { spawn "{{ $niri }}/width.sh" "wider"; }
     Mod+Ctrl+J hotkey-overlay-title="Move task down in priority" { move-workspace-down; }
     Mod+Ctrl+K hotkey-overlay-title="Move task up in priority" { move-workspace-up; }
+    Mod+Ctrl+Comma hotkey-overlay-title=null { move-workspace-down; }
+    Mod+Ctrl+Colon hotkey-overlay-title=null { move-workspace-up; }
     Mod+Ctrl+Left  hotkey-overlay-title=null { spawn "{{ $niri }}/width.sh" "narrower"; }
     Mod+Ctrl+Right hotkey-overlay-title=null { spawn "{{ $niri }}/width.sh" "wider"; }
     Mod+Ctrl+Down  hotkey-overlay-title=null { move-workspace-down; }
     Mod+Ctrl+Up    hotkey-overlay-title=null { move-workspace-up; }
+
+    // Number row: go to task N, or with Shift move the window there. Only the
+    // first key is listed in the overlay.
+{{- range $i, $key := $numberRow }}
+{{- if eq $i 0 }}
+    Mod+{{ $key }} hotkey-overlay-title="Go to task N (number row)" { focus-workspace 1; }
+    Mod+Shift+{{ $key }} hotkey-overlay-title="Move window to task N" { move-window-to-workspace 1; }
+{{- else }}
+    Mod+{{ $key }} hotkey-overlay-title=null { focus-workspace {{ add1 $i }}; }
+    Mod+Shift+{{ $key }} hotkey-overlay-title=null { move-window-to-workspace {{ add1 $i }}; }
+{{- end }}
+{{- end }}
 
     Mod+Tab hotkey-overlay-title="Previous task" { focus-workspace-previous; }
     Mod+O   hotkey-overlay-title="Overview of all tasks" repeat=false { toggle-overview; }
@@ -106,11 +118,10 @@ binds {
     Mod+F hotkey-overlay-title="Fullscreen" { fullscreen-window; }
     Mod+P hotkey-overlay-title="Pin to the right strip / unpin" repeat=false { spawn "{{ $niri }}/pin.sh"; }
 
-    // System
-    Mod+BackSpace hotkey-overlay-title="Lock" repeat=false { spawn "swaylock" "-f"; }
-    Mod+Shift+BackSpace hotkey-overlay-title="Hibernate (suspend without swap)" repeat=false { spawn-sh "swapon --show --noheadings | grep -v zram && systemctl hibernate || systemctl suspend"; }
-    // ":" is unshifted on this layout, as in awesome's Mod+Shift+":".
-    Mod+Shift+Colon hotkey-overlay-title="Quit niri" { quit skip-confirmation=true; }
+    // System. Hibernate, power off and quit sit behind a menu so a slip
+    // can't end the session.
+    Mod+Escape hotkey-overlay-title="Lock" repeat=false { spawn "swaylock" "-f"; }
+    Mod+Shift+Escape hotkey-overlay-title="Power menu: hibernate, power off, quit" repeat=false { spawn "{{ $niri }}/power.sh"; }
     Mod+Shift+Slash hotkey-overlay-title="Show these bindings" { show-hotkey-overlay; }
 }
 

@@ -20,8 +20,16 @@ window#waybar {
     color: #ffffff;
 }
 
-#cpu, #memory, #battery, #tray {
+#custom-cpu, #custom-memory, #battery, #tray, #clock {
     padding: 0 8px;
+}
+
+#custom-cpu {
+    color: #b5bd68;
+}
+
+#custom-memory {
+    color: #81a2be;
 }
 
 #battery.warning {
