@@ -18,6 +18,7 @@ nvim-pack-lock.json
 .config/waybar
 .fonts
 .jupyter
+.local/share/applications/task-link.desktop
 .vimium-ff
 .xkb
 .xscreensaver

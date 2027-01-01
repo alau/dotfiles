@@ -97,6 +97,13 @@ terminal and a Firefox window. `Mod+Shift+R` renames the task, and
 `Mod+Shift+C` finishes it: its tiled windows close, with no confirmation,
 and the workspace goes. Worktrees are left alone.
 
+Links open in the Firefox window of the task they came from: the task in
+`TASK_ID` for anything run from a task's terminal, otherwise the task on
+screen. A task without a Firefox window gets a new one. `chezmoi apply`
+makes `~/.config/niri/link.sh` the default browser for this; outside niri
+it hands links straight to Firefox. If Firefox asks to be the default
+browser, say no, or links stop following tasks.
+
 `Mod+P` pins a window to the right edge of the screen: ⅓ wide (at most
 1280px), full height, and kept on every task. One window is pinned at a
 time, and columns make room for it. `Mod+P` on the pinned window, or any
