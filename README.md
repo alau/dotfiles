@@ -201,13 +201,6 @@ other floating window, tiles it back into the current task.
 
 The screen locks after 10 minutes idle and turns off a minute later.
 
-Install by hand while trying it out (no Ansible yet):
-
-```zsh
-sudo dnf install niri fuzzel swaylock swayidle brightnessctl waybar xwayland-satellite jq inotify-tools
-go install github.com/probeldev/niri-float-sticky@latest   # keeps floating windows on every task
-```
-
 ### Ultrawide
 
 Docked to the ultrawide, the laptop reserves 1280px strips on both sides,
