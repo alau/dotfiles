@@ -23,12 +23,12 @@ named() {
     [ "$(niri msg -j workspaces | jq --arg name "$1" 'any(.[]; .name == $name)')" = true ]
 }
 
-# Prompt for a label with fuzzel, pre-filled with $2. Fails on Escape, which
-# fuzzel exits with 2. Enter on an empty prompt exits 1 with no output: that's
-# an empty label, not a cancel.
+# Prompt for a label with fuzzel, pre-filled with $2. Fails on Escape.
+# fuzzel ignores Enter on an empty prompt when there are no entries, so give
+# it one empty, hidden entry: Enter with nothing typed picks it and prints an
+# empty label. Typed text matches no entry and is printed as it is.
 prompt() {
-    fuzzel --dmenu --prompt-only "$1" --search "${2:-}" </dev/null && return
-    [ $? -ne 2 ]
+    printf '\n' | fuzzel --dmenu --prompt "$1" --lines 0 --search "${2:-}"
 }
 
 terminal() { niri msg action spawn -- env TASK_ID="$1" kitty --directory "$HOME"; }
@@ -61,10 +61,21 @@ start_task_windows() {
                 opened=$((opened + 1))
                 task=$(niri msg -j workspaces | jq ".[] | select(.id == $1)")
                 [ -n "$task" ] || continue
-                niri msg action move-window-to-monitor --id "$win" \
-                    "$(printf '%s' "$task" | jq -r '.output')" || true
+                here=$(niri msg -j windows | jq ".[] | select(.id == $win) | .workspace_id")
+                [ "$here" != "$1" ] || continue
+                # Moving a window can pull focus along with it, so note
+                # where you are and go back there afterwards.
+                back=$(focused_workspace)
+                task_output=$(printf '%s' "$task" | jq -r '.output')
+                if [ "$task_output" != "$(printf '%s' "$back" | jq -r '.output')" ]; then
+                    niri msg action move-window-to-monitor --id "$win" "$task_output" || true
+                fi
                 niri msg action move-window-to-workspace --window-id "$win" --focus false \
                     "$(printf '%s' "$task" | jq '.idx')" || true
+                if [ "$(focused_workspace | jq '.id')" != "$(printf '%s' "$back" | jq '.id')" ]; then
+                    niri msg action focus-monitor "$(printf '%s' "$back" | jq -r '.output')" || true
+                    niri msg action focus-workspace "$(printf '%s' "$back" | jq '.idx')" || true
+                fi
             done
         }
 }
