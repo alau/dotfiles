@@ -84,13 +84,21 @@ alias ur='uv run'
 # Worktrees
 wtclone() {
   local repo="$1"
-  local name="${repo##*/}"
-  gh repo clone "$repo" "$name/.git" -- --bare --single-branch &&
+  local name="${${repo%/}##*[/:]}"
+  name="${name%.git}"
+  # A colon means a URL such as git@bitbucket.org:team/repo.git; otherwise owner/repo on GitHub.
+  if [[ "$repo" == *:* ]]; then
+    git clone --bare --single-branch "$repo" "$name/.git" || return
+  else
+    gh repo clone "$repo" "$name/.git" -- --bare --single-branch || return
+  fi
+  local branch
+  branch="$(git -C "$name/.git" symbolic-ref --short HEAD)" &&
     git -C "$name/.git" config --replace-all remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*' &&
     git -C "$name/.git" config remote.origin.prune true &&
     git -C "$name/.git" fetch origin &&
-    git -C "$name/.git" branch main --set-upstream-to=origin/main &&
-    cd "$name" && wt switch main
+    git -C "$name/.git" branch "$branch" --set-upstream-to="origin/$branch" &&
+    cd "$name" && wt switch "$branch"
 }
 alias wts='wt switch'
 alias wtsr='wt switch --branches --remotes'
