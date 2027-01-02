@@ -10,7 +10,7 @@ There is only one `$HOME`, so only `main` is ever applied to it.
 - Work in your own worktree (`wt switch -c <branch>`), never in `main`.
 - Never run `chezmoi apply` against the real home directory from a branch
   worktree, and never run `chezmoi init` from one. Either would replace
-  what another track or the user has applied.
+  what another worktree or the user has applied.
 - `main` is applied by the user after a branch is merged.
 
 ## Checking your changes
